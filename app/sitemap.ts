@@ -2,9 +2,11 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/seo-site-url'
 import { RESOURCE_TOPICS } from '@/lib/faq-content'
 import { SITE_SITELINKS } from '@/lib/site-navigation'
+import { getPosts } from '@/sanity/lib/fetch'
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
+  const posts = await getPosts()
 
   const sitelinkEntries: MetadataRoute.Sitemap = SITE_SITELINKS.map((link) => ({
     url: `${SITE_URL}${link.href}`,
@@ -23,13 +25,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: 'monthly' as const,
         priority: 0.5,
       },
-      {
-        url: `${SITE_URL}/blog/${topic.slug}`,
-        lastModified: now,
-        changeFrequency: 'monthly' as const,
-        priority: 0.45,
-      },
     ]),
+    ...posts.map((post) => ({
+      url: `${SITE_URL}/blog/${post.slug}`,
+      lastModified: post.publishedAt ? new Date(post.publishedAt) : now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.55,
+    })),
   ]
 
   const staticPages: MetadataRoute.Sitemap = [

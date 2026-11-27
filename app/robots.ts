@@ -20,6 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           '/nutritionist',
           '/nutritionist-dashboard',
           '/nutritionist-login',
+          '/studio',
         ],
       },
     ],
