@@ -5,6 +5,7 @@ import { useUser } from "@clerk/nextjs";
 import { CheckCircle, LayoutDashboard } from "lucide-react";
 import { motion } from "framer-motion";
 import { FullPlanBookingLink } from "@/components/payment/FullPlanBookingLink";
+import { BOOSTER_TRIAL_PLAN } from "@/lib/booster-plan";
 
 const CORE_FEATURES = [
   "6 Expert Nutrition Sessions",
@@ -13,12 +14,7 @@ const CORE_FEATURES = [
   "Personalized vitamin plan",
 ];
 
-const BOOSTER_FEATURES = [
-  "1 Expert Session",
-  "30 Min Duration",
-  "Doctor-reviewed guidance",
-  "Try one session before committing to the full plan.",
-];
+const BOOSTER_FEATURES = BOOSTER_TRIAL_PLAN.features;
 
 type Props = {
   /** Server-verified — do not infer from client state alone. */
@@ -140,17 +136,20 @@ export default function PricingSection({ hasFullPlan }: Props) {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="relative bg-white border border-gray-200 rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-10 flex flex-col shadow-lg transition-all duration-300 hover:-translate-y-1"
         >
+          <span className="absolute right-4 top-4 rounded-full border border-[#2A5340]/20 bg-[#E8EEE9] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#2A5340] sm:right-6">
+            Trial
+          </span>
           <div className="absolute left-0 right-0 top-0 h-1 rounded-t-full bg-[#2A5340]/30" />
 
           <p className="mb-4 font-serif text-xl font-medium text-[#1C1A16] sm:mb-6 sm:text-2xl">
-            Single Booster
+            {BOOSTER_TRIAL_PLAN.title}
           </p>
 
-          <p className="mb-2 font-serif text-4xl font-medium text-[#1C1A16] sm:text-5xl">₹499</p>
-
-          <p className="mb-6 text-sm text-[#333333] sm:mb-8">
-            Individual focused consultation session.
+          <p className="mb-2 font-serif text-4xl font-medium text-[#1C1A16] sm:text-5xl">
+            ₹{BOOSTER_TRIAL_PLAN.priceInr}
           </p>
+
+          <p className="mb-6 text-sm text-[#333333] sm:mb-8">{BOOSTER_TRIAL_PLAN.subtitle}</p>
 
           <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10 flex-grow">
             {BOOSTER_FEATURES.map((item) => (
@@ -166,14 +165,14 @@ export default function PricingSection({ hasFullPlan }: Props) {
               plan="booster"
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2A5340] py-4 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1F3F30] sm:py-5 sm:text-base"
             >
-              Book a Single Session — ₹499
+              {BOOSTER_TRIAL_PLAN.cta}
             </FullPlanBookingLink>
           ) : (
             <a
               href="/sign-up?redirect_after_auth=%2Fbooking%2Fcheckout%3Fplan%3Dbooster"
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2A5340] py-4 text-center text-sm font-semibold text-white transition-all duration-200 hover:bg-[#1F3F30] sm:py-5 sm:text-base"
             >
-              Book a Single Session — ₹499
+              {BOOSTER_TRIAL_PLAN.cta}
             </a>
           )}
         </motion.div>

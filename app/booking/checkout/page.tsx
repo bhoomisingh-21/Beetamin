@@ -3,7 +3,7 @@ import { FullPlanCheckoutClient } from '@/components/booking/FullPlanCheckoutCli
 export const metadata = {
   title: 'Complete Your Details — Book a Session',
   description:
-    'Enter your details and verify your contact before secure PayU checkout for the ₹3,999 Full Recovery Plan or ₹499 single session.',
+    'Enter your details and verify your contact before secure PayU checkout for the ₹3,999 Full Recovery Plan or ₹499 trial (10-min 1-on-1 assessment).',
 }
 
 export default async function FullPlanCheckoutPage({

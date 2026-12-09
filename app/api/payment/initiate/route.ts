@@ -13,6 +13,7 @@ import { requireFullPlanCheckoutVerification } from '@/lib/full-plan-checkout-pr
 import { giftedPlanMatchesPayment, grantGiftedFullPlan, grantGiftedReport } from '@/lib/gifted-access'
 import { resolveFreeAssessmentForCheckout } from '@/lib/resolve-free-assessment'
 import { reserveUpgradePurchase } from '@/lib/reserve-upgrade-purchase'
+import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
@@ -194,7 +195,7 @@ export async function POST(req: Request) {
     const txnid = makePayUTxnId()
     const amountFormatted = `${rupeesServer.toFixed(2)}`
     const base = paymentAppBaseUrl()
-    const productinfo = 'Beetamin Single Session'
+    const productinfo = BOOSTER_TRIAL_PLAN.payuProductName
 
     const { data: purchaseRow, error: purchaseErr } = await supabaseAdmin
       .from('purchases')

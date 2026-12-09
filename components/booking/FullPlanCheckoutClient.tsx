@@ -6,6 +6,7 @@ import { useUser } from '@clerk/nextjs'
 import { ArrowRight, CheckCircle, Leaf, Loader2, ShieldCheck } from 'lucide-react'
 
 import { UpgradePlanButton } from '@/components/payment/UpgradePlanButton'
+import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 
 type FormState = {
   name: string
@@ -205,7 +206,7 @@ export function FullPlanCheckoutClient({ plan = 'upgrade' }: { plan?: 'upgrade' 
       <div className="flex-1 px-4 py-10 max-w-xl mx-auto w-full">
         <div className="mb-8">
           <span className="inline-flex items-center gap-2 border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold tracking-widest uppercase rounded-full px-3 py-1">
-            {isBooster ? 'Single Session · ₹499' : 'Full Recovery Plan · ₹3,999'}
+            {isBooster ? BOOSTER_TRIAL_PLAN.checkoutBadge : 'Full Recovery Plan · ₹3,999'}
           </span>
           <h1 className="mt-4 text-gray-900 font-black text-3xl">Complete your details</h1>
           <p className="mt-2 text-gray-500 text-sm leading-relaxed">

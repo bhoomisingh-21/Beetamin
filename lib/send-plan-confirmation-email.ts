@@ -37,14 +37,14 @@ export async function sendFullPlanConfirmationEmail(input: {
   })()
 
   const planLabel =
-    input.sessionsTotal === 1 ? 'Single Session' : '90-Day Core Transformation'
+    input.sessionsTotal === 1 ? '10-Min Trial Assessment' : '90-Day Core Transformation'
   const planIntro =
     input.sessionsTotal === 1
-      ? 'Your payment is confirmed and your <strong>single nutritionist session</strong> is now active. You can book it from your sessions page.'
+      ? 'Your payment is confirmed. Your <strong>free 10-minute 1-on-1 assessment</strong> is ready — book it from your sessions page.'
       : 'Your payment is confirmed and your <strong>90-Day Core Transformation</strong> is now active. Welcome aboard — we\'re excited to support your recovery.'
   const sessionsLine =
     input.sessionsTotal === 1
-      ? '<li><strong>1 live nutritionist session</strong></li>'
+      ? '<li><strong>1 free 10-minute 1-on-1 assessment</strong> with a nutritionist</li>'
       : `<li><strong>${input.sessionsTotal} live nutritionist sessions</strong> over 90 days</li>`
 
   const resend = new Resend(apiKey)
@@ -56,7 +56,7 @@ export async function sendFullPlanConfirmationEmail(input: {
       replyTo,
       subject:
         input.sessionsTotal === 1
-          ? 'Your session is ready ✓ — The Beetamin'
+          ? 'Your 10-min trial assessment is ready ✓ — The Beetamin'
           : 'Welcome to The Core Transformation ✓ — The Beetamin',
       html: `
 <!DOCTYPE html>

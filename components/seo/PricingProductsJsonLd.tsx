@@ -28,9 +28,9 @@ export function PricingProductsJsonLd() {
       {
         '@type': 'Product',
         '@id': `${SITE_URL}/#product-single-booster`,
-        name: 'Single Booster Session',
+        name: '10-Min Trial Assessment',
         description:
-          'One 30-minute expert nutrition session with doctor-reviewed guidance — try before committing to the full plan.',
+          'One included free 10-minute 1-on-1 assessment with a certified nutritionist — try TheBeetamin before the full plan.',
         image: PRODUCT_IMAGE_BOOSTER,
         brand: { '@type': 'Brand', name: 'TheBeetamin' },
         offers: {
