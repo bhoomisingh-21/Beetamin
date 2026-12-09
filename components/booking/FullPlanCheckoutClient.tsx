@@ -212,6 +212,11 @@ export function FullPlanCheckoutClient({ plan = 'upgrade' }: { plan?: 'upgrade' 
           <p className="mt-2 text-gray-500 text-sm leading-relaxed">
             Step {step === 'details' ? 1 : step === 'verify' ? 2 : 3} of 3 — verify your email, then secure PayU checkout.
           </p>
+          {isBooster ? (
+            <p className="mt-4 text-sm font-bold leading-snug text-[#EA580C]">
+              {BOOSTER_TRIAL_PLAN.guaranteeHeadline}
+            </p>
+          ) : null}
         </div>
 
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 space-y-5">

@@ -149,7 +149,14 @@ export default function PricingSection({ hasFullPlan }: Props) {
             ₹{BOOSTER_TRIAL_PLAN.priceInr}
           </p>
 
-          <p className="mb-6 text-sm text-[#333333] sm:mb-8">{BOOSTER_TRIAL_PLAN.subtitle}</p>
+          <p className="mb-4 text-sm text-[#333333]">{BOOSTER_TRIAL_PLAN.subtitle}</p>
+
+          <p className="mb-2 text-sm font-bold leading-snug text-[#EA580C] sm:text-base">
+            {BOOSTER_TRIAL_PLAN.guaranteeHeadline}
+          </p>
+          <p className="mb-6 text-xs leading-relaxed text-[#6B7280] sm:mb-8">
+            {BOOSTER_TRIAL_PLAN.guaranteeNote}
+          </p>
 
           <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10 flex-grow">
             {BOOSTER_FEATURES.map((item) => (
