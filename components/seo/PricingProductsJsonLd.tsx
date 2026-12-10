@@ -28,9 +28,9 @@ export function PricingProductsJsonLd() {
       {
         '@type': 'Product',
         '@id': `${SITE_URL}/#product-single-booster`,
-        name: '10-Min Trial Assessment',
+        name: '₹499 Trial Pack (1+1)',
         description:
-          'One included free 10-minute 1-on-1 assessment with a certified nutritionist — try TheBeetamin before the full plan.',
+          '1 on 1 nutritionist session plus 1 free 10-minute trial session — try TheBeetamin before the full plan.',
         image: PRODUCT_IMAGE_BOOSTER,
         brand: { '@type': 'Brand', name: 'TheBeetamin' },
         offers: {

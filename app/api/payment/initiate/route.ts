@@ -207,7 +207,7 @@ export async function POST(req: Request) {
         payment_id: null,
         status: 'pending',
         mode: 'booster',
-        sessions_total: 1,
+        sessions_total: BOOSTER_TRIAL_PLAN.sessionCount,
         sessions_used: 0,
       })
       .select('id')

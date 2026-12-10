@@ -11,6 +11,7 @@ export async function sendFullPlanConfirmationEmail(input: {
   sessionsTotal: number
   planEndDate: string
   bookingUrl: string
+  planType?: 'booster' | 'full'
 }): Promise<SendPlanConfirmationEmailResult> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {

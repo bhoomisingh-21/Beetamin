@@ -6,6 +6,11 @@ import { CheckCircle, LayoutDashboard } from "lucide-react";
 import { motion } from "framer-motion";
 import { FullPlanBookingLink } from "@/components/payment/FullPlanBookingLink";
 import { BOOSTER_TRIAL_PLAN } from "@/lib/booster-plan";
+import {
+  CORE_PLAN_PRICING,
+  PRICING_OFFER_VALID_UNTIL,
+  pricingPercentOff,
+} from "@/lib/pricing-promo";
 
 const CORE_FEATURES = [
   "6 Expert Nutrition Sessions",
@@ -62,10 +67,18 @@ export default function PricingSection({ hasFullPlan }: Props) {
             The Core Transformation
           </p>
 
-          <div className="mb-2 flex items-baseline gap-3">
-            <span className="font-serif text-4xl font-medium text-white sm:text-5xl">₹3,999</span>
-            <span className="text-lg text-white/50 line-through sm:text-xl">₹9,999</span>
+          <div className="mb-2 flex flex-wrap items-baseline gap-2 sm:gap-3">
+            <span className="font-serif text-4xl font-medium text-white sm:text-5xl">
+              ₹{CORE_PLAN_PRICING.priceInr.toLocaleString("en-IN")}
+            </span>
+            <span className="text-lg text-white/50 line-through sm:text-xl">
+              ₹{CORE_PLAN_PRICING.listPriceInr.toLocaleString("en-IN")}
+            </span>
+            <span className="rounded-full bg-[#C4A35A] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#1A2E24]">
+              {pricingPercentOff(CORE_PLAN_PRICING.priceInr, CORE_PLAN_PRICING.listPriceInr)}% off
+            </span>
           </div>
+          <p className="mb-2 text-xs font-semibold text-[#C4A35A]">{PRICING_OFFER_VALID_UNTIL}</p>
 
           <p className="mb-2 text-sm text-[#E8E4DC]">
             Our flagship programme — 6 live sessions over 90 days.
@@ -136,8 +149,8 @@ export default function PricingSection({ hasFullPlan }: Props) {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="relative bg-white border border-gray-200 rounded-[1.5rem] sm:rounded-[2rem] p-6 sm:p-10 flex flex-col shadow-lg transition-all duration-300 hover:-translate-y-1"
         >
-          <span className="absolute right-4 top-4 rounded-full border border-[#2A5340]/20 bg-[#E8EEE9] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#2A5340] sm:right-6">
-            Trial
+          <span className="absolute right-4 top-4 rounded-full bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#EA580C] ring-1 ring-[#FDBA74]/70 sm:right-6">
+            {BOOSTER_TRIAL_PLAN.offerBadge}
           </span>
           <div className="absolute left-0 right-0 top-0 h-1 rounded-t-full bg-[#2A5340]/30" />
 
@@ -145,17 +158,24 @@ export default function PricingSection({ hasFullPlan }: Props) {
             {BOOSTER_TRIAL_PLAN.title}
           </p>
 
-          <p className="mb-2 font-serif text-4xl font-medium text-[#1C1A16] sm:text-5xl">
-            ₹{BOOSTER_TRIAL_PLAN.priceInr}
-          </p>
+          <div className="mb-2 flex flex-wrap items-baseline gap-2 sm:gap-3">
+            <span className="font-serif text-4xl font-medium text-[#1C1A16] sm:text-5xl">
+              ₹{BOOSTER_TRIAL_PLAN.priceInr}
+            </span>
+            <span className="text-lg text-[#9CA3AF] line-through sm:text-xl">
+              ₹{BOOSTER_TRIAL_PLAN.listPriceInr}
+            </span>
+            <span className="rounded-full bg-[#FFF7ED] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#EA580C] ring-1 ring-[#FDBA74]/60">
+              {pricingPercentOff(BOOSTER_TRIAL_PLAN.priceInr, BOOSTER_TRIAL_PLAN.listPriceInr)}% off
+            </span>
+            <span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-lg font-bold text-[#EA580C] ring-1 ring-[#FDBA74]/60">
+              {BOOSTER_TRIAL_PLAN.bundleLabel}
+            </span>
+          </div>
+          <p className="mb-2 text-xs font-semibold text-[#EA580C]">{PRICING_OFFER_VALID_UNTIL}</p>
 
-          <p className="mb-4 text-sm text-[#333333]">{BOOSTER_TRIAL_PLAN.subtitle}</p>
-
-          <p className="mb-2 text-sm font-bold leading-snug text-[#EA580C] sm:text-base">
+          <p className="mb-6 mt-2 text-sm font-bold leading-snug text-[#EA580C] sm:mb-8 sm:text-base">
             {BOOSTER_TRIAL_PLAN.guaranteeHeadline}
-          </p>
-          <p className="mb-6 text-xs leading-relaxed text-[#6B7280] sm:mb-8">
-            {BOOSTER_TRIAL_PLAN.guaranteeNote}
           </p>
 
           <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10 flex-grow">

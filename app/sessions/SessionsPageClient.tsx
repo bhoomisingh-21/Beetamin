@@ -601,7 +601,7 @@ export default function SessionsPageClient({ initialDashboard }: SessionsPageCli
                 Book a nutritionist session
               </h2>
               <p className="text-gray-400 text-sm mt-4 leading-relaxed">
-                Nutrition sessions are included in the ₹3,999 Full Recovery Plan (6 sessions) or the ₹499 trial (free 10-min 1-on-1 assessment). Your current plan includes your personalised report only.
+                Nutrition sessions are included in the ₹3,999 Full Recovery Plan (6 sessions) or the ₹499 pack (1+1: one session + one 10-min trial). Your current plan includes your personalised report only.
               </p>
               <FullPlanBookingLink className="mt-8 inline-flex w-full items-center justify-center rounded-2xl bg-emerald-500 px-6 py-3.5 text-sm font-black text-black transition hover:bg-emerald-400">
                 Upgrade to Full Plan — ₹3,999

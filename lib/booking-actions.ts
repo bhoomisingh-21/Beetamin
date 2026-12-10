@@ -339,7 +339,7 @@ export async function requestAppointment(data: {
   const bookingAccess = await getSessionBookingAccess(userId)
   if (!bookingAccess.allowed) {
     throw new Error(
-      'Session booking is included in the ₹3,999 Full Recovery Plan or the ₹499 trial (free 10-min 1-on-1 assessment). Your current plan includes your personalised report only.',
+      'Session booking is included in the ₹3,999 Full Recovery Plan or the ₹499 pack (1+1: one session + one 10-min trial). Your current plan includes your personalised report only.',
     )
   }
 

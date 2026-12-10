@@ -5,6 +5,7 @@ import { paymentAppBaseUrl } from '@/lib/payment-app-base-url'
 import { verifyPayUResponseHash } from '@/lib/payu'
 import { runPaidReportGeneration } from '@/lib/run-paid-report-generation'
 import { sendFullPlanConfirmationEmail } from '@/lib/send-plan-confirmation-email'
+import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
@@ -212,6 +213,8 @@ export async function POST(req: NextRequest) {
         .eq('plan', 'booster')
         .maybeSingle()
       const boosterWasAlreadyActive = priorBooster?.status === 'active'
+      const boosterSessions = BOOSTER_TRIAL_PLAN.sessionCount
+      const boosterGrant = boosterWasAlreadyActive ? 0 : boosterSessions
 
       const { error: boosterErr } = await supabaseAdmin
         .from('purchases')
@@ -219,7 +222,7 @@ export async function POST(req: NextRequest) {
           status: 'active',
           payment_id: mihpayid || null,
           updated_at: now.toISOString(),
-          sessions_total: 1,
+          sessions_total: boosterSessions,
           sessions_used: 0,
         })
         .eq('id', rowPk)
@@ -254,8 +257,8 @@ export async function POST(req: NextRequest) {
       const clientPatch = hasFull
         ? {
             status: 'active' as const,
-            sessions_total: currentTotal + (boosterWasAlreadyActive ? 0 : 1),
-            sessions_remaining: currentRemaining + (boosterWasAlreadyActive ? 0 : 1),
+            sessions_total: currentTotal + boosterGrant,
+            sessions_remaining: currentRemaining + boosterGrant,
             sessions_used: currentUsed,
             ...(phone ? { phone } : {}),
           }
@@ -267,9 +270,9 @@ export async function POST(req: NextRequest) {
             plan_start_date: now.toISOString().split('T')[0],
             plan_end_date: endDate.toISOString().split('T')[0],
             status: 'active' as const,
-            sessions_total: 1,
+            sessions_total: boosterSessions,
             sessions_used: 0,
-            sessions_remaining: 1,
+            sessions_remaining: boosterSessions,
           }
 
       const clientResult = existingClient?.id
@@ -282,9 +285,9 @@ export async function POST(req: NextRequest) {
                     plan_start_date: now.toISOString().split('T')[0],
                     plan_end_date: endDate.toISOString().split('T')[0],
                     status: 'active',
-                    sessions_total: 1,
+                    sessions_total: boosterSessions,
                     sessions_used: 0,
-                    sessions_remaining: 1,
+                    sessions_remaining: boosterSessions,
                     ...(phone ? { phone } : {}),
                   },
             )
@@ -298,9 +301,9 @@ export async function POST(req: NextRequest) {
               plan_start_date: now.toISOString().split('T')[0],
               plan_end_date: endDate.toISOString().split('T')[0],
               status: 'active',
-              sessions_total: 1,
+              sessions_total: boosterSessions,
               sessions_used: 0,
-              sessions_remaining: 1,
+              sessions_remaining: boosterSessions,
             },
             { onConflict: 'email' },
           )
@@ -314,7 +317,8 @@ export async function POST(req: NextRequest) {
           sendFullPlanConfirmationEmail({
             to: email,
             name,
-            sessionsTotal: hasFull ? currentTotal + 1 : 1,
+            planType: 'booster',
+            sessionsTotal: hasFull ? currentTotal + boosterGrant : boosterSessions,
             planEndDate: hasFull
               ? String(existingClient?.plan_end_date ?? endDate.toISOString().split('T')[0])
               : endDate.toISOString().split('T')[0],

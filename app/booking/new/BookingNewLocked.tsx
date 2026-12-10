@@ -22,7 +22,7 @@ export function BookingNewLocked() {
           </div>
           <h1 className="mt-5 text-gray-900 font-black text-xl sm:text-2xl tracking-tight">Sessions not included</h1>
           <p className="mt-3 text-gray-600 text-sm leading-relaxed">
-            Session booking is included in the ₹3,999 Full Recovery Plan and the ₹499 trial (free 10-min 1-on-1 assessment). Your ₹39 plan
+            Session booking is included in the ₹3,999 Full Recovery Plan and the ₹499 pack (1+1: one session + one 10-min trial). Your ₹39 plan
             includes your personalised report only.
           </p>
           <FullPlanBookingLink className="mt-8 inline-flex w-full items-center justify-center rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm py-3.5 transition shadow-sm">

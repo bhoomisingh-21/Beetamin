@@ -16,7 +16,7 @@ import {
   GoogleTagManagerHead,
 } from '@/components/analytics/GoogleTagManager'
 import { AssessmentProfileSync } from '@/components/AssessmentProfileSync'
-import { DeficiencyPopup } from '@/components/DeficiencyPopup'
+import { OfferPromoPopup } from '@/components/OfferPromoPopup'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { CrawlableSiteNav } from '@/components/seo/CrawlableSiteNav'
 import './globals.css'
@@ -161,7 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PricingProductsJsonLd />
           <CrawlableSiteNav />
           <AssessmentProfileSync />
-          <DeficiencyPopup />
+          <OfferPromoPopup />
           <LanguageSwitcher />
           {children}
         </body>

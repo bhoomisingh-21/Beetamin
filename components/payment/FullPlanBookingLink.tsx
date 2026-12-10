@@ -12,7 +12,7 @@ type Props = {
   plan?: 'full' | 'booster'
 }
 
-/** Full Recovery Plan (₹3,999) or ₹499 trial (10-min 1-on-1 assessment) — profile + verification before PayU. */
+/** Full Recovery Plan (₹3,999) or ₹499 1+1 pack — profile + verification before PayU. */
 export function FullPlanBookingLink({ children, className, plan = 'full' }: Props) {
   const href = plan === 'booster' ? '/booking/checkout?plan=booster' : '/booking/checkout'
   return (
