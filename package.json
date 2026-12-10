@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/ensure-clerk-dev-keys.mjs && next dev",
     "build": "node scripts/generate-favicons.mjs && next build",
     "start": "next start",
     "lint": "eslint",

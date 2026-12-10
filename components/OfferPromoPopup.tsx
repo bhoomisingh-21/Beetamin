@@ -3,14 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { usePathname, useRouter } from 'next/navigation'
-import { X } from 'lucide-react'
+import { Sparkles, X } from 'lucide-react'
 import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { isNutritionistEmail } from '@/lib/nutritionist-config'
-import {
-  CORE_PLAN_PRICING,
-  PRICING_OFFER_VALID_UNTIL,
-  pricingPercentOff,
-} from '@/lib/pricing-promo'
+import { PRICING_OFFER_VALID_UNTIL, pricingPercentOff } from '@/lib/pricing-promo'
 
 const BLOCKED_PATHS = [
   '/assessment',
@@ -26,9 +22,17 @@ const BLOCKED_PATHS = [
 ]
 
 const SESSION_POPUP_KEY = 'beetamin.offerPromoPopupShown'
-
-/** Short delay so the first paint isn’t covered instantly */
 const POPUP_DELAY_MS = 400
+
+const boosterPercent = pricingPercentOff(
+  BOOSTER_TRIAL_PLAN.priceInr,
+  BOOSTER_TRIAL_PLAN.listPriceInr,
+)
+
+const POPUP_FEATURES = [
+  '1 on 1 session (30 min)',
+  '1 free 10-min trial',
+] as const
 
 function popupAlreadyShownThisSession(): boolean {
   try {
@@ -45,12 +49,6 @@ function markPopupShownThisSession(): void {
     /* private mode / blocked storage */
   }
 }
-
-const corePercent = pricingPercentOff(CORE_PLAN_PRICING.priceInr, CORE_PLAN_PRICING.listPriceInr)
-const boosterPercent = pricingPercentOff(
-  BOOSTER_TRIAL_PLAN.priceInr,
-  BOOSTER_TRIAL_PLAN.listPriceInr,
-)
 
 export function OfferPromoPopup() {
   const [show, setShow] = useState(false)
@@ -114,6 +112,12 @@ export function OfferPromoPopup() {
     }
   }, [show, handleClose])
 
+  function goToBoosterCheckout() {
+    markPopupShownThisSession()
+    setShow(false)
+    router.push('/booking/checkout?plan=booster')
+  }
+
   function goToPricing() {
     markPopupShownThisSession()
     setShow(false)
@@ -124,122 +128,100 @@ export function OfferPromoPopup() {
     router.push('/#pricing')
   }
 
-  function goToBoosterCheckout() {
-    markPopupShownThisSession()
-    setShow(false)
-    router.push('/booking/checkout?plan=booster')
-  }
-
   if (!show) return null
 
   return (
     <>
       <div
-        className="bt-offer-popup-fade fixed inset-0 z-[9998] bg-black/60 backdrop-blur-sm"
+        className="bt-offer-popup-fade fixed inset-0 z-[9998] bg-black/45 backdrop-blur-[2px]"
         onClick={handleClose}
         aria-hidden
       />
 
       <div
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
         onClick={handleClose}
       >
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="offer-promo-title"
-          className="bt-offer-popup-pop relative w-full max-w-lg overflow-hidden rounded-3xl border border-[#2A5340]/15 bg-[#F6F3EC] shadow-[0_24px_80px_rgba(28,26,22,0.25)]"
+          className="bt-offer-popup-pop relative w-full max-w-[min(100%,20rem)] overflow-hidden rounded-2xl border border-[#FDBA74]/40 bg-white shadow-[0_16px_48px_rgba(234,88,12,0.12),0_8px_24px_rgba(28,26,22,0.12)]"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="h-1 bg-gradient-to-r from-[#2A5340] via-[#C4A35A] to-[#2A5340]" />
-
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Close"
-            className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-[#1C1A16]/10 bg-white text-[#1C1A16]/70 transition hover:bg-[#2A5340] hover:text-white"
-          >
-            <X size={18} />
-          </button>
-
-          <div className="px-6 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9">
-            <span className="inline-block rounded-full border border-[#EA580C]/30 bg-[#FFF7ED] px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#EA580C]">
-              {BOOSTER_TRIAL_PLAN.offerBadge}
-            </span>
-
-            <h2
-              id="offer-promo-title"
-              className="mt-4 font-serif text-2xl font-medium leading-tight text-[#1C1A16] sm:text-3xl"
-            >
-              Limited-time pricing on{' '}
-              <span className="text-[#2A5340]">nutrition plans</span>
-            </h2>
-            <p className="mt-2 text-sm font-semibold text-[#EA580C]">{PRICING_OFFER_VALID_UNTIL}</p>
-
-            <div className="mt-6 space-y-3">
-              <div className="rounded-2xl bg-[#2A5340] p-4 text-white sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-[#C4A35A]">
-                      Most popular
-                    </p>
-                    <p className="mt-1 font-serif text-lg font-medium">90-Day Recovery</p>
-                  </div>
-                  <span className="rounded-full bg-[#C4A35A] px-2.5 py-1 text-xs font-bold text-[#1A2E24]">
-                    {corePercent}% off
-                  </span>
-                </div>
-                <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="font-serif text-3xl font-medium">
-                    ₹{CORE_PLAN_PRICING.priceInr.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-base text-white/50 line-through">
-                    ₹{CORE_PLAN_PRICING.listPriceInr.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#C5D4CB]">6 live sessions · 90 days · one-time pay</p>
-              </div>
-
-              <div className="rounded-2xl border border-[#2A5340]/15 bg-white p-4 sm:p-5">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#EA580C]">
-                  {BOOSTER_TRIAL_PLAN.offerBadge}
-                </p>
-                <p className="mt-1 font-serif text-lg font-medium text-[#1C1A16]">
-                  {BOOSTER_TRIAL_PLAN.title} · {BOOSTER_TRIAL_PLAN.bundleLabel}
-                </p>
-                <div className="mt-3 flex flex-wrap items-baseline gap-2">
-                  <span className="font-serif text-3xl font-medium text-[#1C1A16]">
-                    ₹{BOOSTER_TRIAL_PLAN.priceInr}
-                  </span>
-                  <span className="text-base text-[#9CA3AF] line-through">
-                    ₹{BOOSTER_TRIAL_PLAN.listPriceInr}
-                  </span>
-                  <span className="rounded-full bg-[#FFF7ED] px-2.5 py-1 text-xs font-bold uppercase text-[#EA580C] ring-1 ring-[#FDBA74]/60">
-                    {boosterPercent}% off
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#6B7280]">1 on 1 + trial sessions with a nutritionist</p>
-              </div>
-            </div>
-
+          <div className="bg-gradient-to-br from-[#FFF7ED] via-white to-[#E8EEE9]/80 px-5 pb-5 pt-5">
             <button
               type="button"
-              onClick={goToPricing}
-              className="mt-6 w-full rounded-full bg-[#2A5340] py-3.5 text-sm font-bold text-white transition hover:scale-[1.02] hover:bg-[#1F3F30] active:scale-[0.99] sm:py-4 sm:text-base"
+              onClick={handleClose}
+              aria-label="Close"
+              className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-[#9CA3AF] shadow-sm ring-1 ring-black/5 transition hover:text-[#1C1A16]"
             >
-              View plans & book
+              <X size={14} />
             </button>
+
+            <div className="flex items-start justify-between gap-2 pr-8">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-[#EA580C] ring-1 ring-[#FDBA74]/50">
+                <Sparkles className="h-3 w-3" aria-hidden />
+                {BOOSTER_TRIAL_PLAN.offerBadge}
+              </span>
+              <span className="rounded-full bg-[#2A5340] px-2.5 py-0.5 text-sm font-black tracking-tight text-white">
+                {BOOSTER_TRIAL_PLAN.bundleLabel}
+              </span>
+            </div>
+
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-[#2A5340]/80">
+              {BOOSTER_TRIAL_PLAN.title}
+            </p>
+            <h2
+              id="offer-promo-title"
+              className="font-serif text-lg font-medium leading-snug text-[#1C1A16]"
+            >
+              Try a nutritionist{' '}
+              <span className="text-[#2A5340]">1 on 1</span>
+            </h2>
+
+            <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="font-serif text-3xl font-medium text-[#1C1A16]">
+                ₹{BOOSTER_TRIAL_PLAN.priceInr}
+              </span>
+              <span className="text-sm text-[#9CA3AF] line-through">
+                ₹{BOOSTER_TRIAL_PLAN.listPriceInr}
+              </span>
+              <span className="rounded-full bg-[#EA580C] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                {boosterPercent}% off
+              </span>
+            </div>
+
+            <p className="mt-1.5 text-[10px] font-semibold text-[#EA580C]">{PRICING_OFFER_VALID_UNTIL}</p>
+
+            <ul className="mt-3 space-y-1.5 rounded-xl border border-[#2A5340]/10 bg-white/70 px-3 py-2.5">
+              {POPUP_FEATURES.map((line) => (
+                <li key={line} className="flex items-center gap-2 text-xs text-[#374151]">
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-[#2A5340]" aria-hidden />
+                  {line}
+                </li>
+              ))}
+            </ul>
+
             <button
               type="button"
               onClick={goToBoosterCheckout}
-              className="mt-3 w-full rounded-full border-2 border-[#2A5340]/25 bg-transparent py-3 text-sm font-semibold text-[#2A5340] transition hover:border-[#2A5340] hover:bg-white sm:py-3.5"
+              className="mt-4 w-full rounded-full bg-[#2A5340] py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F3F30] active:scale-[0.98]"
             >
               {BOOSTER_TRIAL_PLAN.cta}
             </button>
 
-            <p className="mt-4 text-center text-xs text-[#6B7280]">
-              No subscription · Secure checkout · Full refund on trial pack
+            <p className="mt-2 text-center text-[10px] font-medium leading-snug text-[#EA580C]">
+              Not satisfied? Full refund.
             </p>
+
+            <button
+              type="button"
+              onClick={goToPricing}
+              className="mt-2 w-full text-center text-[10px] font-medium text-[#9CA3AF] underline-offset-2 hover:text-[#2A5340] hover:underline"
+            >
+              See all plans
+            </button>
           </div>
         </div>
       </div>
@@ -256,7 +238,7 @@ export function OfferPromoPopup() {
         @keyframes btOfferPopupPopIn {
           from {
             opacity: 0;
-            transform: scale(0.96) translateY(10px);
+            transform: scale(0.92) translateY(8px);
           }
           to {
             opacity: 1;
@@ -264,10 +246,10 @@ export function OfferPromoPopup() {
           }
         }
         .bt-offer-popup-fade {
-          animation: btOfferPopupFadeIn 0.28s ease forwards;
+          animation: btOfferPopupFadeIn 0.25s ease forwards;
         }
         .bt-offer-popup-pop {
-          animation: btOfferPopupPopIn 0.38s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+          animation: btOfferPopupPopIn 0.35s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
         }
       `}</style>
     </>
