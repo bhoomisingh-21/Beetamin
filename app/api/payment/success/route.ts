@@ -122,13 +122,14 @@ export async function POST(req: NextRequest) {
       // even if PayU POSTs the success callback more than once.
       const { data: priorPurchase } = await supabaseAdmin
         .from('purchases')
-        .select('status')
+        .select('status, meta_pixel_purchase_fired_at')
         .eq('id', rowPk)
         .eq('user_id', userId)
         .eq('txnid', txnid)
         .eq('plan', 'full')
         .maybeSingle()
       const wasAlreadyActive = priorPurchase?.status === 'active'
+      const pixelAlreadyFired = priorPurchase?.meta_pixel_purchase_fired_at != null
 
       const purchaseActivate = await activatePurchaseRowWithPayment(
         { id: rowPk, userId, txnid, plan: 'full' },
@@ -197,7 +198,7 @@ export async function POST(req: NextRequest) {
 
       return redirectAfterVerifiedPurchase(
         `${base}/booking?full_plan_payment_success=1`,
-        !wasAlreadyActive
+        !wasAlreadyActive && !pixelAlreadyFired
           ? {
               userId,
               txnid,
@@ -234,13 +235,14 @@ export async function POST(req: NextRequest) {
 
       const { data: priorBooster } = await supabaseAdmin
         .from('purchases')
-        .select('status')
+        .select('status, meta_pixel_purchase_fired_at')
         .eq('id', rowPk)
         .eq('user_id', userId)
         .eq('txnid', txnid)
         .eq('plan', 'booster')
         .maybeSingle()
       const boosterWasAlreadyActive = priorBooster?.status === 'active'
+      const boosterPixelAlreadyFired = priorBooster?.meta_pixel_purchase_fired_at != null
       const boosterSessions = BOOSTER_TRIAL_PLAN.sessionCount
       const boosterGrant = boosterWasAlreadyActive ? 0 : boosterSessions
 
@@ -351,7 +353,7 @@ export async function POST(req: NextRequest) {
 
       return redirectAfterVerifiedPurchase(
         `${base}/booking?booster_payment_success=1`,
-        !boosterWasAlreadyActive
+        !boosterWasAlreadyActive && !boosterPixelAlreadyFired
           ? {
               userId,
               txnid,
@@ -382,7 +384,7 @@ export async function POST(req: NextRequest) {
 
     const { data: row, error: rowErr } = await supabaseAdmin
       .from('paid_reports')
-      .select('id,user_id,report_id,status,txnid,assessment_id')
+      .select('id,user_id,report_id,status,txnid,assessment_id,meta_pixel_purchase_fired_at')
       .eq('id', rowPk)
       .eq('user_id', userId)
       .maybeSingle()
@@ -445,7 +447,8 @@ export async function POST(req: NextRequest) {
     }
 
     const reportMode = mode as 'new' | 'retake' | 'regenerate'
-    const fireReportPurchase = currentStatus === 'pending'
+    const reportPixelAlreadyFired = row.meta_pixel_purchase_fired_at != null
+    const fireReportPurchase = currentStatus === 'pending' && !reportPixelAlreadyFired
 
     return redirectAfterVerifiedPurchase(
       `${base}/report/${encodeURIComponent(reportSlug)}?payment_success=1`,

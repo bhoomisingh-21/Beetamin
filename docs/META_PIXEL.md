@@ -71,7 +71,8 @@ Failure/cancel: `app/api/payment/failure/route.ts` and non-success branches in s
 | `app/api/analytics/meta-purchase-event/route.ts` | Cookie + DB verify → one Purchase payload |
 | `components/analytics/MetaPixelServer.tsx` | Host-aware pixel inject in `<head>` (dynamic routes) |
 | `components/analytics/MetaPixelClientBootstrap.tsx` | Pixel on static/SSG pages (canonical host only) |
-| `components/analytics/MetaPurchaseConsumer.tsx` | Fires **Purchase** after API confirms |
+| `components/analytics/MetaPurchaseConsumer.tsx` | Fires **Purchase** only on PayU redirect query params + API confirm |
+| `lib/meta-purchase-redirect.ts` | Detects post-payment URL params (not normal report links) |
 | `components/analytics/AnalyticsScripts.tsx` | GA / Clarity (Meta moved to `MetaPixelServer`) |
 | `components/analytics/MetaPixelPageView.tsx` | Host-gated SPA PageView |
 | `components/booking/FullPlanCheckoutClient.tsx` | ViewContent on load; Lead after OTP OK |

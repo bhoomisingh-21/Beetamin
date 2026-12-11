@@ -111,7 +111,9 @@ export function trackMetaPurchaseVerified(input: {
 }) {
   const dedupeKey = `bt_meta_px_${input.eventId}`
   try {
+    if (localStorage.getItem(dedupeKey) === '1') return
     if (sessionStorage.getItem(dedupeKey) === '1') return
+    localStorage.setItem(dedupeKey, '1')
     sessionStorage.setItem(dedupeKey, '1')
   } catch {
     /* private mode */

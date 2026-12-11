@@ -3,16 +3,45 @@
 import { useAuth } from '@clerk/nextjs'
 import { useEffect, useRef } from 'react'
 
-import { isMetaPixelEnabledClient, trackMetaPurchaseVerified } from '@/lib/meta-pixel'
+import { hasMetaPurchaseRedirectParam } from '@/lib/meta-purchase-redirect'
+import {
+  isMetaPixelHostAllowedClient,
+  trackMetaPurchaseVerified,
+} from '@/lib/meta-pixel'
 
-/** Polls server for a verified PayU purchase signal — never trusts URL query params alone. */
+function waitForFbq(timeoutMs: number): Promise<boolean> {
+  if (typeof window === 'undefined') return Promise.resolve(false)
+  if (window.fbq) return Promise.resolve(true)
+
+  return new Promise((resolve) => {
+    const started = Date.now()
+    const tick = () => {
+      if (window.fbq) {
+        resolve(true)
+        return
+      }
+      if (Date.now() - started >= timeoutMs) {
+        resolve(false)
+        return
+      }
+      window.setTimeout(tick, 50)
+    }
+    tick()
+  })
+}
+
+/**
+ * Consumes the server-signed purchase cookie only after a PayU success redirect.
+ * Normal report access (profile, sessions, refresh) must not call the consume API.
+ */
 export function MetaPurchaseConsumer() {
   const { isLoaded, isSignedIn } = useAuth()
   const ran = useRef(false)
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || ran.current) return
-    if (!isMetaPixelEnabledClient()) return
+    if (!isMetaPixelHostAllowedClient()) return
+    if (!hasMetaPurchaseRedirectParam(window.location.search)) return
 
     ran.current = true
 
@@ -30,9 +59,12 @@ export function MetaPurchaseConsumer() {
             contentName: string
           } | null
         }
-        if (json.event) {
-          trackMetaPurchaseVerified(json.event)
-        }
+        if (!json.event) return
+
+        const fbqReady = await waitForFbq(8000)
+        if (!fbqReady) return
+
+        trackMetaPurchaseVerified(json.event)
       } catch {
         /* non-blocking */
       }

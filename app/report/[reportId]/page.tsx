@@ -222,8 +222,22 @@ function ReportPageInner() {
     if (paymentSuccessTrackedRef.current) return
     if (searchParams.get('payment_success') !== '1') return
     paymentSuccessTrackedRef.current = true
-    trackEvent('payment_success', { plan: 'report', amount: 39, report_id: reportId })
-  }, [searchParams, reportId])
+
+    const gaKey = `bt_ga_report_payment_success_${reportId}`
+    try {
+      if (localStorage.getItem(gaKey) !== '1') {
+        localStorage.setItem(gaKey, '1')
+        trackEvent('payment_success', { plan: 'report', amount: 39, report_id: reportId })
+      }
+    } catch {
+      trackEvent('payment_success', { plan: 'report', amount: 39, report_id: reportId })
+    }
+
+    const url = new URL(window.location.href)
+    url.searchParams.delete('payment_success')
+    const qs = url.searchParams.toString()
+    router.replace(qs ? `${url.pathname}?${qs}` : url.pathname, { scroll: false })
+  }, [searchParams, reportId, router])
 
   useEffect(() => {
     if (view !== 'ready' || reportViewedTrackedRef.current) return

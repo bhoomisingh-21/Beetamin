@@ -37,6 +37,23 @@ export async function tryAtomicMetaPurchaseConsume(input: {
   const firedAt = new Date().toISOString()
 
   if (input.expectedContentName === 'health_report') {
+    const { data: preRow, error: preErr } = await supabaseAdmin
+      .from('paid_reports')
+      .select('meta_pixel_purchase_fired_at')
+      .eq('user_id', input.userId)
+      .eq('txnid', input.txnid)
+      .maybeSingle()
+
+    if (preErr) {
+      if (isMissingColumnError(preErr.message)) return { ok: false, reason: 'schema' }
+      console.error('[meta-purchase-consume] paid_reports precheck', preErr.message)
+      return { ok: false, reason: 'error' }
+    }
+
+    if (preRow?.meta_pixel_purchase_fired_at) {
+      return { ok: false, reason: 'already_consumed' }
+    }
+
     const { data, error } = await supabaseAdmin
       .from('paid_reports')
       .update({ meta_pixel_purchase_fired_at: firedAt })
@@ -79,6 +96,23 @@ export async function tryAtomicMetaPurchaseConsume(input: {
         contentName: 'health_report',
       },
     }
+  }
+
+  const { data: prePurchase, error: prePurchaseErr } = await supabaseAdmin
+    .from('purchases')
+    .select('meta_pixel_purchase_fired_at')
+    .eq('user_id', input.userId)
+    .eq('txnid', input.txnid)
+    .maybeSingle()
+
+  if (prePurchaseErr) {
+    if (isMissingColumnError(prePurchaseErr.message)) return { ok: false, reason: 'schema' }
+    console.error('[meta-purchase-consume] purchases precheck', prePurchaseErr.message)
+    return { ok: false, reason: 'error' }
+  }
+
+  if (prePurchase?.meta_pixel_purchase_fired_at) {
+    return { ok: false, reason: 'already_consumed' }
   }
 
   const { data, error } = await supabaseAdmin
