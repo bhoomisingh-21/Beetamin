@@ -69,7 +69,8 @@ Failure/cancel: `app/api/payment/failure/route.ts` and non-success branches in s
 | `lib/meta-purchase-cookie.ts` | Signed httpOnly cookie after verified PayU success |
 | `lib/meta-purchase-consume.ts` | Supabase validation + atomic `meta_pixel_purchase_fired_at` consume |
 | `app/api/analytics/meta-purchase-event/route.ts` | Cookie + DB verify → one Purchase payload |
-| `components/analytics/MetaPixelServer.tsx` | Host-aware pixel inject in `<head>` |
+| `components/analytics/MetaPixelServer.tsx` | Host-aware pixel inject in `<head>` (dynamic routes) |
+| `components/analytics/MetaPixelClientBootstrap.tsx` | Pixel on static/SSG pages (canonical host only) |
 | `components/analytics/MetaPurchaseConsumer.tsx` | Fires **Purchase** after API confirms |
 | `components/analytics/AnalyticsScripts.tsx` | GA / Clarity (Meta moved to `MetaPixelServer`) |
 | `components/analytics/MetaPixelPageView.tsx` | Host-gated SPA PageView |

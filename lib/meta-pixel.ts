@@ -12,9 +12,9 @@ import {
 
 export type MetaPlanKey = 'full_plan' | 'booster' | 'report'
 
-export function isMetaPixelEnabledClient(): boolean {
+/** Host/env gate only — use before `fbq` exists (client bootstrap). */
+export function isMetaPixelHostAllowedClient(): boolean {
   if (typeof window === 'undefined') return false
-  if (!window.fbq) return false
 
   const override = process.env.NEXT_PUBLIC_META_PIXEL_ENABLED?.trim().toLowerCase()
   if (override === 'false') return false
@@ -24,6 +24,11 @@ export function isMetaPixelEnabledClient(): boolean {
   if (isNonProductionMetaPixelHost(host)) return false
 
   return isMetaPixelCanonicalHost(host)
+}
+
+export function isMetaPixelEnabledClient(): boolean {
+  if (typeof window === 'undefined') return false
+  return isMetaPixelHostAllowedClient() && Boolean(window.fbq)
 }
 
 type MetaParams = Record<string, string | number | undefined>

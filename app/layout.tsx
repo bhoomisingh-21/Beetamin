@@ -10,6 +10,7 @@ import {
   WebSiteJsonLd,
 } from '@/components/JsonLd'
 import { AhrefsAnalyticsHead, AnalyticsScripts } from '@/components/analytics/AnalyticsScripts'
+import { MetaPixelClientBootstrap } from '@/components/analytics/MetaPixelClientBootstrap'
 import { MetaPixelHead, MetaPixelNoscript } from '@/components/analytics/MetaPixelServer'
 import { MetaPixelPageView } from '@/components/analytics/MetaPixelPageView'
 import { MetaPurchaseConsumer } from '@/components/analytics/MetaPurchaseConsumer'
@@ -154,6 +155,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <MetaPixelNoscript />
           <GoogleTagManagerBody />
           <AnalyticsScripts />
+          <MetaPixelClientBootstrap />
           <MetaPixelPageView />
           <MetaPurchaseConsumer />
           <WebSiteJsonLd />
