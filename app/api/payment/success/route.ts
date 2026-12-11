@@ -6,6 +6,7 @@ import { verifyPayUResponseHash } from '@/lib/payu'
 import { runPaidReportGeneration } from '@/lib/run-paid-report-generation'
 import { sendFullPlanConfirmationEmail } from '@/lib/send-plan-confirmation-email'
 import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
+import { activatePurchaseRowWithPayment } from '@/lib/purchase-activation'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
@@ -104,22 +105,14 @@ export async function POST(req: NextRequest) {
         .maybeSingle()
       const wasAlreadyActive = priorPurchase?.status === 'active'
 
-      const { error: purchaseErr } = await supabaseAdmin
-        .from('purchases')
-        .update({
-          status: 'active',
-          payment_id: mihpayid || null,
-          updated_at: now.toISOString(),
-          sessions_total: 6,
-          sessions_used: 0,
-        })
-        .eq('id', rowPk)
-        .eq('user_id', userId)
-        .eq('txnid', txnid)
-        .eq('plan', 'full')
+      const purchaseActivate = await activatePurchaseRowWithPayment(
+        { id: rowPk, userId, txnid, plan: 'full' },
+        6,
+        mihpayid || null,
+      )
 
-      if (purchaseErr) {
-        console.error('[payment/success] activate purchase', purchaseErr)
+      if (!purchaseActivate.ok) {
+        console.error('[payment/success] activate purchase', purchaseActivate.message)
         return NextResponse.redirect(`${base}/sessions?error=server_error`, { status: 302 })
       }
 
@@ -216,22 +209,14 @@ export async function POST(req: NextRequest) {
       const boosterSessions = BOOSTER_TRIAL_PLAN.sessionCount
       const boosterGrant = boosterWasAlreadyActive ? 0 : boosterSessions
 
-      const { error: boosterErr } = await supabaseAdmin
-        .from('purchases')
-        .update({
-          status: 'active',
-          payment_id: mihpayid || null,
-          updated_at: now.toISOString(),
-          sessions_total: boosterSessions,
-          sessions_used: 0,
-        })
-        .eq('id', rowPk)
-        .eq('user_id', userId)
-        .eq('txnid', txnid)
-        .eq('plan', 'booster')
+      const boosterActivate = await activatePurchaseRowWithPayment(
+        { id: rowPk, userId, txnid, plan: 'booster' },
+        boosterSessions,
+        mihpayid || null,
+      )
 
-      if (boosterErr) {
-        console.error('[payment/success] activate booster', boosterErr)
+      if (!boosterActivate.ok) {
+        console.error('[payment/success] activate booster', boosterActivate.message)
         return NextResponse.redirect(`${base}/sessions?error=server_error`, { status: 302 })
       }
 

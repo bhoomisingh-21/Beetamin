@@ -12,6 +12,7 @@ import {
 import { requireFullPlanCheckoutVerification } from '@/lib/full-plan-checkout-profile'
 import { giftedPlanMatchesPayment, grantGiftedFullPlan, grantGiftedReport } from '@/lib/gifted-access'
 import { resolveFreeAssessmentForCheckout } from '@/lib/resolve-free-assessment'
+import { reserveBoosterPurchase } from '@/lib/reserve-booster-purchase'
 import { reserveUpgradePurchase } from '@/lib/reserve-upgrade-purchase'
 import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { supabaseAdmin } from '@/lib/supabase-admin'
@@ -192,33 +193,27 @@ export async function POST(req: Request) {
       )
     }
 
-    const txnid = makePayUTxnId()
     const amountFormatted = `${rupeesServer.toFixed(2)}`
     const base = paymentAppBaseUrl()
     const productinfo = BOOSTER_TRIAL_PLAN.payuProductName
 
-    const { data: purchaseRow, error: purchaseErr } = await supabaseAdmin
-      .from('purchases')
-      .insert({
-        user_id: sessionUserId,
-        plan: 'booster',
-        amount: Math.round(rupeesServer),
-        txnid,
-        payment_id: null,
-        status: 'pending',
-        mode: 'booster',
-        sessions_total: BOOSTER_TRIAL_PLAN.sessionCount,
-        sessions_used: 0,
-      })
-      .select('id')
-      .single()
-
-    if (purchaseErr || !purchaseRow?.id) {
-      console.error('[payment/initiate] insert booster purchase', purchaseErr)
-      return NextResponse.json({ error: 'Could not reserve your checkout.' }, { status: 500 })
+    const reserved = await reserveBoosterPurchase(sessionUserId, rupeesServer)
+    if (!reserved.ok) {
+      console.error('[payment/initiate] reserve booster', reserved)
+      return NextResponse.json(
+        {
+          error:
+            reserved.detail ??
+            reserved.message ??
+            'Could not reserve your checkout. Please try again in a moment or contact hi@thebeetamin.com.',
+          code: reserved.code,
+        },
+        { status: reserved.code === 'TABLE_MISSING' ? 503 : 500 },
+      )
     }
 
-    const recordId = String(purchaseRow.id)
+    const recordId = reserved.id
+    const txnid = reserved.txnid
     const hashPayload = {
       key,
       txnid,
