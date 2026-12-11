@@ -2,10 +2,14 @@ import { waitUntil } from '@vercel/functions'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { paymentAppBaseUrl } from '@/lib/payment-app-base-url'
-import { verifyPayUResponseHash } from '@/lib/payu'
+import { rupeesForPaymentMode, verifyPayUResponseHash } from '@/lib/payu'
 import { runPaidReportGeneration } from '@/lib/run-paid-report-generation'
 import { sendFullPlanConfirmationEmail } from '@/lib/send-plan-confirmation-email'
 import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
+import {
+  attachMetaPurchaseCookie,
+  type MetaPurchaseCookiePayload,
+} from '@/lib/meta-purchase-cookie'
 import { activatePurchaseRowWithPayment } from '@/lib/purchase-activation'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
@@ -32,6 +36,27 @@ async function parsePayUPost(req: NextRequest): Promise<Record<string, string>> 
 export async function GET() {
   const base = paymentAppBaseUrl()
   return NextResponse.redirect(`${base}/sessions`, { status: 302 })
+}
+
+function redirectAfterVerifiedPurchase(
+  destination: string,
+  meta?: {
+    userId: string
+    txnid: string
+    value: number
+    contentName: MetaPurchaseCookiePayload['contentName']
+  },
+) {
+  const res = NextResponse.redirect(destination, { status: 302 })
+  if (meta) {
+    attachMetaPurchaseCookie(res, {
+      userId: meta.userId,
+      eventId: meta.txnid,
+      value: meta.value,
+      contentName: meta.contentName,
+    })
+  }
+  return res
 }
 
 export async function POST(req: NextRequest) {
@@ -170,7 +195,17 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      return NextResponse.redirect(`${base}/booking?full_plan_payment_success=1`, { status: 302 })
+      return redirectAfterVerifiedPurchase(
+        `${base}/booking?full_plan_payment_success=1`,
+        !wasAlreadyActive
+          ? {
+              userId,
+              txnid,
+              value: rupeesForPaymentMode('upgrade'),
+              contentName: 'consultation_full_plan',
+            }
+          : undefined,
+      )
     }
 
     if (mode === 'booster') {
@@ -314,7 +349,17 @@ export async function POST(req: NextRequest) {
         )
       }
 
-      return NextResponse.redirect(`${base}/booking?booster_payment_success=1`, { status: 302 })
+      return redirectAfterVerifiedPurchase(
+        `${base}/booking?booster_payment_success=1`,
+        !boosterWasAlreadyActive
+          ? {
+              userId,
+              txnid,
+              value: rupeesForPaymentMode('booster'),
+              contentName: 'consultation_booster',
+            }
+          : undefined,
+      )
     }
 
     // ── Report modes: new / retake / regenerate ───────────────────────────────
@@ -362,9 +407,8 @@ export async function POST(req: NextRequest) {
     const currentStatus = String(row.status ?? '')
 
     if (currentStatus === 'ready' || currentStatus === 'generated') {
-      return NextResponse.redirect(
+      return redirectAfterVerifiedPurchase(
         `${base}/report/${encodeURIComponent(reportSlug)}?payment_success=1`,
-        { status: 302 },
       )
     }
 
@@ -400,9 +444,19 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    return NextResponse.redirect(
+    const reportMode = mode as 'new' | 'retake' | 'regenerate'
+    const fireReportPurchase = currentStatus === 'pending'
+
+    return redirectAfterVerifiedPurchase(
       `${base}/report/${encodeURIComponent(reportSlug)}?payment_success=1`,
-      { status: 302 },
+      fireReportPurchase
+        ? {
+            userId,
+            txnid,
+            value: rupeesForPaymentMode(reportMode),
+            contentName: 'health_report',
+          }
+        : undefined,
     )
   } catch (err) {
     console.error('[payment/success] unexpected error', err)

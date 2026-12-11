@@ -3,6 +3,8 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
+import { isMetaPixelEnabledClient } from '@/lib/meta-pixel'
+
 declare global {
   interface Window {
     fbq?: (...args: unknown[]) => void
@@ -19,6 +21,7 @@ export function MetaPixelPageView() {
       isFirst.current = false
       return
     }
+    if (!isMetaPixelEnabledClient()) return
     window.fbq?.('track', 'PageView')
   }, [pathname])
 

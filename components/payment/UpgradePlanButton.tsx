@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import { trackEvent } from '@/lib/analytics'
+import { trackMetaInitiateCheckout } from '@/lib/meta-pixel'
 import {
   applyPaymentInitiateResult,
   handlePaymentInitiateResponse,
@@ -61,6 +62,10 @@ export function UpgradePlanButton({
       if (result.kind === 'error') {
         console.error('[UpgradePlanButton] checkout failed', res.status, body.code, body)
         throw new Error(result.message)
+      }
+
+      if (result.kind === 'payu') {
+        trackMetaInitiateCheckout(mode === 'booster' ? 'booster' : 'full_plan', mode === 'booster' ? 499 : 3999)
       }
 
       applyPaymentInitiateResult(result)

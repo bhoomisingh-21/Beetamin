@@ -9,8 +9,10 @@ import {
   SiteNavigationJsonLd,
   WebSiteJsonLd,
 } from '@/components/JsonLd'
-import { AhrefsAnalyticsHead, AnalyticsScripts, MetaPixelHead, MetaPixelNoscript } from '@/components/analytics/AnalyticsScripts'
+import { AhrefsAnalyticsHead, AnalyticsScripts } from '@/components/analytics/AnalyticsScripts'
+import { MetaPixelHead, MetaPixelNoscript } from '@/components/analytics/MetaPixelServer'
 import { MetaPixelPageView } from '@/components/analytics/MetaPixelPageView'
+import { MetaPurchaseConsumer } from '@/components/analytics/MetaPurchaseConsumer'
 import {
   GoogleTagManagerBody,
   GoogleTagManagerHead,
@@ -153,6 +155,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <GoogleTagManagerBody />
           <AnalyticsScripts />
           <MetaPixelPageView />
+          <MetaPurchaseConsumer />
           <WebSiteJsonLd />
           <OrganizationJsonLd />
           <MedicalServiceJsonLd />

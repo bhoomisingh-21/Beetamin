@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle, Leaf, Loader2, ShieldCheck } from 'lucide-reac
 
 import { UpgradePlanButton } from '@/components/payment/UpgradePlanButton'
 import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
+import { trackMetaLeadAfterCheckoutOtp, trackMetaViewContentCheckout } from '@/lib/meta-pixel'
 
 type FormState = {
   name: string
@@ -76,6 +77,10 @@ export function FullPlanCheckoutClient({ plan = 'upgrade' }: { plan?: 'upgrade' 
     state: '',
     pincode: '',
   })
+
+  useEffect(() => {
+    trackMetaViewContentCheckout(plan)
+  }, [plan])
 
   useEffect(() => {
     if (!isLoaded) return
@@ -157,6 +162,7 @@ export function FullPlanCheckoutClient({ plan = 'upgrade' }: { plan?: 'upgrade' 
       })
       const json = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) throw new Error(json.error || 'Verification failed.')
+      trackMetaLeadAfterCheckoutOtp(plan)
       setStep('pay')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Verification failed.')

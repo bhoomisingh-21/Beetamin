@@ -4,6 +4,7 @@ import {
   applyPaymentInitiateResult,
   handlePaymentInitiateResponse,
 } from '@/lib/payment-initiate-client'
+import { trackMetaInitiateCheckout } from '@/lib/meta-pixel'
 
 export type StartReport39PaymentInput = {
   detailedAssessmentId: string
@@ -47,6 +48,7 @@ export async function startReport39Payment(
     return null
   }
   if (payResult.kind === 'payu') {
+    trackMetaInitiateCheckout('report', 39)
     applyPaymentInitiateResult(payResult)
     return null
   }
