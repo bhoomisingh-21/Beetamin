@@ -26,6 +26,7 @@ export function AssessmentLeadGate({
   busy,
   error,
   otpDestination,
+  skipOtp = false,
 }: {
   phase: LeadGatePhase
   values: LeadValues
@@ -38,6 +39,8 @@ export function AssessmentLeadGate({
   busy: boolean
   error: string | null
   otpDestination: string
+  /** Signed-in users: confirm details only — no email OTP. */
+  skipOtp?: boolean
 }) {
   const [otp, setOtp] = useState('')
   const heightNum = Number(values.heightCm)
@@ -144,7 +147,9 @@ export function AssessmentLeadGate({
         Enter a few details to see your results
       </h2>
       <p className="mt-2 text-sm text-gray-500">
-        We&apos;ll send a one-time code so we can securely show your personalized results.
+        {skipOtp
+          ? 'You’re signed in — confirm your details to see your free results and continue to your ₹39 report.'
+          : "We'll send a one-time code so we can securely show your personalized results."}
       </p>
 
       <div className="mt-6 flex flex-col gap-3">
@@ -244,8 +249,10 @@ export function AssessmentLeadGate({
         {busy ? (
           <span className="inline-flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Sending code…
+            {skipOtp ? 'Saving…' : 'Sending code…'}
           </span>
+        ) : skipOtp ? (
+          'See My Results →'
         ) : (
           'Send OTP'
         )}

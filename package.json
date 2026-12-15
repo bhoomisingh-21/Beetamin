@@ -14,7 +14,8 @@
     "seed:prepared-meals": "node scripts/seed-prepared-meals.js",
     "build:indb-csv": "python scripts/convert-anuvaad-xlsx-to-csv.py",
     "seed:indb": "node scripts/seed-indb-foods.js",
-    "seed:foods:all": "npm run seed:ifct && npm run seed:prepared-meals && npm run seed:indb"
+    "seed:foods:all": "npm run seed:ifct && npm run seed:prepared-meals && npm run seed:indb",
+    "publish:weight-loss-blog": "tsx --env-file=.env.local scripts/publish-weight-loss-blog.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.2.1",

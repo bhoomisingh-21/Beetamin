@@ -1,3 +1,4 @@
+import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { isValidLeadBodyMetrics, parseLeadSnapshot } from '@/lib/assessment-lead-labels'
@@ -28,6 +29,14 @@ function checkRateLimit(key: string, limit: number, windowMs: number): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  const { userId } = await auth()
+  if (userId) {
+    return NextResponse.json(
+      { error: 'Already signed in — continue without email OTP.', code: 'SIGNED_IN' },
+      { status: 400 },
+    )
+  }
+
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
   if (!checkRateLimit(`ip:${ip}`, 6, 60_000)) {
     return NextResponse.json({ error: 'Too many requests. Please wait.' }, { status: 429 })

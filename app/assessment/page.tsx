@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useUser } from '@clerk/nextjs'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -83,6 +84,21 @@ export default function AssessmentPage() {
     immuneResilience: '',
   })
   const router = useRouter()
+  const { isLoaded: clerkLoaded, isSignedIn, user } = useUser()
+
+  useEffect(() => {
+    if (!clerkLoaded || !isSignedIn || !user) return
+    setAnswers((prev) => ({
+      ...prev,
+      email: prev.email.trim() || user.primaryEmailAddress?.emailAddress?.trim() || '',
+      name:
+        prev.name.trim() ||
+        user.firstName?.trim() ||
+        user.fullName?.trim()?.split(/\s+/)[0] ||
+        '',
+      phone: prev.phone.trim() || user.primaryPhoneNumber?.phoneNumber?.trim() || '',
+    }))
+  }, [clerkLoaded, isSignedIn, user])
 
   async function handleSubmit(verified?: { email?: string; name?: string; age?: string }) {
     trackEvent('quiz_completed')
@@ -218,6 +234,18 @@ export default function AssessmentPage() {
     try {
       if (hasVerifiedAssessmentOtp()) {
         await handleSubmit()
+        return
+      }
+      if (clerkLoaded && isSignedIn && user) {
+        markAssessmentOtpVerified()
+        const email =
+          user.primaryEmailAddress?.emailAddress?.trim().toLowerCase() || answers.email.trim().toLowerCase()
+        const name =
+          answers.name.trim() ||
+          user.firstName?.trim() ||
+          user.fullName?.trim()?.split(/\s+/)[0] ||
+          ''
+        await handleSubmit({ email, name, age: answers.age.trim() })
         return
       }
       const sessionId = getOrCreateAssessmentSessionId()
@@ -449,6 +477,7 @@ export default function AssessmentPage() {
               ) : gatePhase ? (
                 <AssessmentLeadGate
                   phase={gatePhase}
+                  skipOtp={clerkLoaded && isSignedIn}
                   values={{
                     name: answers.name,
                     age: answers.age,
