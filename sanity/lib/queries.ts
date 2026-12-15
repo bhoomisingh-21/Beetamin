@@ -3,6 +3,7 @@ export const POSTS_QUERY = `*[_type == "post" && defined(slug.current) && (!defi
   title,
   "slug": slug.current,
   excerpt,
+  author,
   publishedAt,
   mainImage
 }`
@@ -12,6 +13,7 @@ export const POST_QUERY = `*[_type == "post" && slug.current == $slug][0] {
   title,
   "slug": slug.current,
   excerpt,
+  author,
   publishedAt,
   mainImage,
   body,

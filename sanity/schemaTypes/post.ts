@@ -23,7 +23,13 @@ export const post = defineType({
       title: 'Excerpt',
       type: 'text',
       rows: 3,
-      validation: (rule) => rule.max(220),
+      validation: (rule) => rule.max(280),
+    }),
+    defineField({
+      name: 'author',
+      title: 'Author',
+      type: 'string',
+      initialValue: 'TheBeetamin Team',
     }),
     defineField({
       name: 'mainImage',

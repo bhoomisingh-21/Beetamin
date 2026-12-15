@@ -19,6 +19,27 @@ const token =
 const DOC_ID = 'post-sustainable-weight-loss-india'
 const SLUG = 'sustainable-weight-loss-india-evidence-guide'
 
+const COVER_IMAGE_URL =
+  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&q=85&auto=format&fit=crop'
+
+async function uploadMainImage(client: ReturnType<typeof createClient>) {
+  const res = await fetch(COVER_IMAGE_URL)
+  if (!res.ok) {
+    console.warn('[publish] cover fetch failed', res.status)
+    return undefined
+  }
+  const buffer = Buffer.from(await res.arrayBuffer())
+  const asset = await client.assets.upload('image', buffer, {
+    filename: 'weight-loss-india-cover.jpg',
+    contentType: 'image/jpeg',
+  })
+  return {
+    _type: 'image' as const,
+    asset: { _type: 'reference' as const, _ref: asset._id },
+    alt: 'Colourful Indian-style vegetarian bowl with vegetables and grains',
+  }
+}
+
 const body = [
   paragraph(
     {
@@ -251,12 +272,14 @@ async function main() {
   })
 
   const title =
-    'Sustainable Weight Loss in India: NFHS Data, ICMR Guidelines, and What Actually Works'
+    '24% of Indians Are Already Overweight—ICMR Says Crash Diets Make It Worse'
   const excerpt =
-    'One in four Indian adults is overweight or obese per NFHS-5. ICMR–NIN recommends ~0.5 kg/week loss — not crash diets. An evidence-based Indian meal & movement guide.'
-  const seoTitle = 'Sustainable Weight Loss in India (ICMR & NFHS Guide) | TheBeetamin'
+    'NFHS-5 mapped the rise. Before you trust “10 kg in 10 days,” read what national data and ICMR–NIN say about safe, sustainable fat loss on Indian plates.'
+  const seoTitle = 'Weight Loss in India: NFHS-5 & ICMR Evidence Guide | TheBeetamin'
   const seoDescription =
-    'Fact-based weight loss guide for Indians: NFHS-5 statistics, ICMR–NIN safe rate (~0.5 kg/week), plate method, walking targets, and cited medical sources.'
+    'Fact-based weight loss for Indians: NFHS-5 stats, ICMR safe pace (~0.5 kg/week), plate method, walking targets — no crash diet hype.'
+
+  const mainImage = await uploadMainImage(client)
 
   const doc = {
     _id: DOC_ID,
@@ -264,10 +287,12 @@ async function main() {
     title,
     slug: { _type: 'slug', current: SLUG },
     excerpt,
+    author: 'TheBeetamin Team',
     publishedAt: new Date().toISOString(),
     body,
     seoTitle,
     seoDescription,
+    ...(mainImage ? { mainImage } : {}),
   }
 
   const existing = await client.fetch<boolean>(`defined(*[_id == $id][0]._id)`, { id: DOC_ID })

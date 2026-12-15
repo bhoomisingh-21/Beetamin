@@ -10,6 +10,7 @@ export type SanityPostListItem = {
   title: string
   slug: string
   excerpt: string | null
+  author: string | null
   publishedAt: string | null
   mainImage: SanityImageSource | null
 }

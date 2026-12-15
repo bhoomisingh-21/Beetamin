@@ -4,6 +4,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { PostBody } from '@/components/blog/PostBody'
+import Footer from '@/components/sections/Footer'
+import Navbar from '@/components/sections/Navbar'
+import { DEFAULT_BLOG_COVER } from '@/lib/blog-cover-fallback'
 import { buildPageMetadata } from '@/lib/seo-metadata'
 import { getPost, getPostSlugs } from '@/sanity/lib/fetch'
 import { urlFor } from '@/sanity/lib/image'
@@ -50,34 +53,44 @@ export default async function BlogArticlePage({ params }: Props) {
   const post = await getPost(slug)
   if (!post) notFound()
 
-  const imageUrl = post.mainImage ? urlFor(post.mainImage)?.width(1400).url() : null
+  const imageUrl =
+    (post.mainImage ? urlFor(post.mainImage)?.width(1400).url() : null) ?? DEFAULT_BLOG_COVER
   const date = formatDate(post.publishedAt)
+  const byline = [date, post.author ?? 'TheBeetamin Team'].filter(Boolean).join(' • ')
 
   return (
-    <main className="min-h-screen bg-[#F6F3EC] px-4 py-20 text-[#111111]">
-      <article className="mx-auto max-w-2xl">
-        <Link href="/blog" className="text-sm text-[#2A5340] hover:underline">
-          ← All posts
-        </Link>
-        {date ? <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-[#6B7280]">{date}</p> : null}
-        <h1 className="mt-3 font-serif text-4xl font-medium tracking-tight sm:text-5xl">{post.title}</h1>
-        {post.excerpt ? (
-          <p className="mt-4 text-lg leading-relaxed text-[#333333]">{post.excerpt}</p>
-        ) : null}
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt={post.title}
-            width={1400}
-            height={800}
-            className="mt-8 h-auto w-full rounded-2xl object-cover"
-            priority
-          />
-        ) : null}
-        <div className="mt-8">
-          <PostBody value={post.body} />
-        </div>
-      </article>
-    </main>
+    <div className="min-h-screen bg-[#F6F3EC] text-[#111111]">
+      <Navbar />
+      <main className="px-4 py-12 sm:px-6 sm:py-16">
+        <article className="mx-auto max-w-2xl">
+          <Link href="/blog" className="text-sm font-medium text-[#2A5340] hover:underline">
+            ← All blogs
+          </Link>
+          {byline ? (
+            <p className="mt-8 text-sm font-medium text-[#6B7280]">{byline}</p>
+          ) : null}
+          <h1 className="mt-3 font-serif text-3xl font-medium tracking-tight sm:text-4xl md:text-[2.75rem] md:leading-tight">
+            {post.title}
+          </h1>
+          {post.excerpt ? (
+            <p className="mt-5 text-lg leading-relaxed text-[#333333]">{post.excerpt}</p>
+          ) : null}
+          <div className="relative mt-8 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#E8E4DC] sm:aspect-[16/10]">
+            <Image
+              src={imageUrl}
+              alt={post.title}
+              width={1400}
+              height={875}
+              className="h-full w-full object-cover"
+              priority
+            />
+          </div>
+          <div className="mt-10">
+            <PostBody value={post.body} />
+          </div>
+        </article>
+      </main>
+      <Footer />
+    </div>
   )
 }
