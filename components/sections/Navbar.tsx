@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: "Our Experts", href: "#experts" },
   { label: "Testimonials", href: "#testimonials" },
   { label: "Pricing", href: "#pricing" },
+  { label: "Blogs", href: "/blog" },
 ];
 
 
