@@ -24,7 +24,7 @@ export default function AppLoginPage() {
         </p>
         <div className="mt-8 rounded-3xl bg-white p-5 shadow-sm">
           <SignIn
-            routing="virtual"
+            routing="hash"
             forceRedirectUrl="/app/enter"
             fallbackRedirectUrl="/app/enter"
             appearance={patientClerkAppearance}
