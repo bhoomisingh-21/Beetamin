@@ -15,9 +15,14 @@
     "build:indb-csv": "python scripts/convert-anuvaad-xlsx-to-csv.py",
     "seed:indb": "node scripts/seed-indb-foods.js",
     "seed:foods:all": "npm run seed:ifct && npm run seed:prepared-meals && npm run seed:indb",
-    "publish:weight-loss-blog": "tsx --env-file=.env.local scripts/publish-weight-loss-blog.ts"
+    "publish:weight-loss-blog": "tsx --env-file=.env.local scripts/publish-weight-loss-blog.ts",
+    "android:sync": "npm --prefix mobile run sync",
+    "android:open": "npm --prefix mobile run open"
   },
   "dependencies": {
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/status-bar": "^7.0.6",
     "@clerk/nextjs": "^7.2.1",
     "@portabletext/react": "^8.0.2",
     "@react-pdf/renderer": "^4.5.1",

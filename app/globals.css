@@ -172,3 +172,9 @@ body {
 .home-page h3 {
   letter-spacing: -0.02em;
 }
+
+/* Capacitor Android shell only (dataset set by NativeAppShell). */
+html[data-native-app] body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}

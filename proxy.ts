@@ -37,6 +37,11 @@ const isProtectedRoute = createRouteMatcher([
   '/booking/success(.*)',
   '/detailed-assessment(.*)',
   '/report(.*)',
+  '/app/home(.*)',
+  '/app/plan(.*)',
+  '/app/sessions(.*)',
+  '/app/profile(.*)',
+  '/app/enter(.*)',
   // /nutritionist/* is handled below (Clerk + nutritionists table)
   // /nutritionist-dashboard stays on Supabase cookie session (see below)
 ])

@@ -19,6 +19,7 @@ import {
   GoogleTagManagerHead,
 } from '@/components/analytics/GoogleTagManager'
 import { AssessmentProfileSync } from '@/components/AssessmentProfileSync'
+import { NativeAppShell } from '@/components/native/NativeAppShell'
 import { SiteEntryPopup } from '@/components/SiteEntryPopup'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { CrawlableSiteNav } from '@/components/seo/CrawlableSiteNav'
@@ -166,6 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PricingProductsJsonLd />
           <CrawlableSiteNav />
           <AssessmentProfileSync />
+          <NativeAppShell />
           <SiteEntryPopup />
           <LanguageSwitcher />
           {children}

@@ -17,6 +17,7 @@ import { HomePageSeoHead } from "@/components/seo/HomePageSeoHead";
 import { SitelinkDiscovery } from "@/components/seo/SitelinkDiscovery";
 import ScrollProgress from "@/components/ScrollProgress";
 import StickyMobileCTA from "@/components/sections/StickyMobileCTA";
+import { NativeEntryRedirect } from "@/components/native/NativeEntryRedirect";
 import { hasActiveFullPlanPurchase } from "@/lib/plan-access";
 import { buildPageMetadata } from '@/lib/seo-metadata'
 
@@ -53,6 +54,7 @@ export default async function Home() {
       <SitelinkDiscovery />
       <Footer />
       <StickyMobileCTA />
+      <NativeEntryRedirect />
     </div>
   );
 }
