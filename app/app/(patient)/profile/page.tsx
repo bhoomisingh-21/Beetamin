@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { SignOutButton } from '@clerk/nextjs'
 import { currentUser } from '@clerk/nextjs/server'
+import { AppLanguageSetting } from '@/components/app-shell/AppLanguageSetting'
+import { isAdmin } from '@/lib/admin'
 import { loadPatientBundle } from '@/lib/app-patient-data'
 
 const LINKS = [
@@ -29,6 +31,14 @@ export default async function AppProfilePage() {
           <p className="text-sm text-[#6B7280]">{bundle.client.phone}</p>
         ) : null}
       </header>
+
+      <AppLanguageSetting />
+
+      {isAdmin(email) ? (
+        <Link href="/admin" className="block rounded-3xl bg-white px-5 py-4 text-sm font-semibold shadow-sm">
+          Admin tools
+        </Link>
+      ) : null}
 
       <ul className="overflow-hidden rounded-3xl bg-white shadow-sm">
         {LINKS.map((item) => (

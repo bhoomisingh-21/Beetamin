@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Languages } from 'lucide-react'
 
 declare global {
@@ -160,6 +161,8 @@ function resetGoogleTranslateDom(): void {
  * chrome and drive it through this small custom pill instead.
  */
 export function LanguageSwitcher() {
+  const pathname = usePathname()
+  const hidePill = pathname.startsWith('/app')
   const [current, setCurrent] = useState<string>(() => {
     if (typeof document === 'undefined') return 'en'
     return languageFromGoogTransCookie()
@@ -267,7 +270,7 @@ export function LanguageSwitcher() {
   return (
     <>
       <div id="google_translate_element" className="hidden" />
-      <div className="fixed bottom-20 left-4 z-[200] md:bottom-5">
+      <div className={`fixed bottom-20 left-4 z-[200] md:bottom-5 ${hidePill ? 'hidden' : ''}`}>
         <label htmlFor="beetamin-lang-switcher" className="sr-only">
           Choose language
         </label>

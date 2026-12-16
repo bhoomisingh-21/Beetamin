@@ -1,7 +1,6 @@
 import { currentUser } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import { AppBottomNav } from '@/components/app-shell/AppBottomNav'
-import { isAdmin } from '@/lib/admin'
 import { isNutritionistEmail } from '@/lib/nutritionist-config'
 
 export default async function PatientAppLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +11,6 @@ export default async function PatientAppLayout({ children }: { children: React.R
     user.primaryEmailAddress?.emailAddress ??
     user.emailAddresses[0]?.emailAddress ??
     ''
-  if (isAdmin(email)) redirect('/admin')
   if (isNutritionistEmail(email)) redirect('/nutritionist')
 
   return (

@@ -3,7 +3,6 @@
 import { useEffect } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
-import { isAdmin } from '@/lib/admin'
 import { isNutritionistEmail } from '@/lib/nutritionist-config'
 
 export default function AppEnterPage() {
@@ -17,10 +16,6 @@ export default function AppEnterPage() {
       return
     }
     const email = user.primaryEmailAddress?.emailAddress ?? ''
-    if (isAdmin(email)) {
-      router.replace('/admin')
-      return
-    }
     if (isNutritionistEmail(email)) {
       router.replace('/nutritionist')
       return
