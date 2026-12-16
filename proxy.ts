@@ -70,6 +70,13 @@ function redirectAfterAuthResponse(req: NextRequest): NextResponse | null {
 }
 
 export default clerkMiddleware(async (auth, req) => {
+  const ua = req.headers.get('user-agent') ?? ''
+  if (ua.includes('TheBeetaminApp') && req.nextUrl.pathname === '/') {
+    const url = req.nextUrl.clone()
+    url.pathname = '/app/login'
+    return NextResponse.redirect(url)
+  }
+
   const redirectCookie = redirectAfterAuthResponse(req)
   if (redirectCookie) return redirectCookie
 

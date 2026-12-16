@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
   appName: 'TheBeetamin',
   webDir: 'www',
   server: {
-    url: 'https://www.thebeetamin.com',
+    url: 'https://www.thebeetamin.com/app/login',
     androidScheme: 'https',
     cleartext: false,
     allowNavigation: [
@@ -28,12 +28,13 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
+    appendUserAgent: 'TheBeetaminApp',
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1800,
+      launchShowDuration: 0,
       launchAutoHide: true,
-      backgroundColor: '#0A0F0A',
+      backgroundColor: '#F6F3EC',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
     },
