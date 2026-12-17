@@ -6,29 +6,30 @@ import { Suspense, useEffect } from 'react'
 import Link from 'next/link'
 
 const appearance = {
-  layout: { logoPlacement: 'none' as const, socialButtonsVariant: 'blockButton' as const },
+  layout: { logoPlacement: 'none' as const, socialButtonsVariant: 'iconButton' as const },
   elements: {
     rootBox: 'w-full',
     cardBox: 'w-full shadow-none',
-    card: 'w-full shadow-none bg-transparent p-0 gap-3',
-    header: 'hidden',
-    footer: 'hidden',
-    socialButtonsBlockButton:
-      'border border-[#E4DFD4] bg-white rounded-full h-12 font-semibold text-sm text-[#1A1A1A]',
-    dividerRow: 'my-2',
-    dividerText: 'text-[#9CA3AF] text-xs',
-    formFieldLabel: 'text-[#374151] text-sm font-semibold',
+    card: 'w-full shadow-none bg-transparent p-0 gap-4',
+    headerTitle: 'text-xl font-bold text-[#10231C] text-center',
+    headerSubtitle: 'hidden',
+    socialButtons: 'flex justify-center gap-4',
+    socialButtonsIconButton:
+      'h-14 w-14 rounded-full border border-[#E6EBE8] bg-white shadow-none',
+    dividerRow: 'my-1',
+    dividerText: 'text-xs text-[#8A9692]',
+    formFieldLabel: 'text-sm font-semibold text-[#10231C]',
     formFieldInput:
-      'border border-[#E4DFD4] rounded-2xl px-4 h-12 text-[#1A1A1A] text-sm focus:border-[#10B981] focus:ring-2 focus:ring-emerald-100',
+      'h-12 rounded-2xl border border-[#E6EBE8] px-4 text-base text-[#10231C] focus:border-[#0F6E56] focus:ring-0',
     formButtonPrimary:
-      'bg-[#10B981] hover:bg-[#059669] text-[#052E16] font-bold rounded-full h-12 text-sm normal-case',
+      'h-12 rounded-full bg-[#0F6E56] text-sm font-bold text-white normal-case shadow-none hover:bg-[#0C5B47]',
+    footer: 'hidden',
     footerAction: 'hidden',
-    identityPreviewEditButtonIcon: 'hidden',
-    alertText: 'text-red-600 text-sm',
+    alertText: 'text-sm text-red-600',
   },
 }
 
-function AuthCard() {
+function AccountSheet() {
   const params = useSearchParams()
   const mode = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { isLoaded, isSignedIn } = useUser()
@@ -39,59 +40,60 @@ function AuthCard() {
   }, [isLoaded, isSignedIn, router])
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center bg-[#F4F7F5] px-5 py-8 text-[#10231C]">
-      <img src="/brand-mark.png" alt="" className="h-[4.5rem] w-[4.5rem]" />
-      <h1 className="mt-3 text-center text-[1.65rem] font-black tracking-tight">TheBeetamin</h1>
-      <p className="mt-1 text-center text-sm text-[#5F6F68]">
-        {mode === 'signup' ? 'Create your account' : 'Welcome back'}
-      </p>
-
-      <div className="mt-5 grid w-full grid-cols-2 rounded-full bg-white p-1 text-sm font-semibold shadow-sm">
-        <Link
-          href="/app/login"
-          className={`rounded-full py-2.5 text-center ${mode === 'signin' ? 'bg-[#10231C] text-white' : 'text-[#5F6F68]'}`}
-        >
-          Sign in
+    <div className="flex min-h-dvh flex-col bg-[#0F6E56] text-white">
+      <header className="flex items-center justify-between px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))] text-sm font-semibold">
+        <span className="opacity-0">Account</span>
+        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'} className="text-white/90">
+          {mode === 'signup' ? 'Already a user?' : 'Create account'}
         </Link>
-        <Link
-          href="/app/login?mode=signup"
-          className={`rounded-full py-2.5 text-center ${mode === 'signup' ? 'bg-[#10231C] text-white' : 'text-[#5F6F68]'}`}
-        >
-          Sign up
-        </Link>
+      </header>
+      <div className="flex flex-1 flex-col items-center justify-end">
+        <img src="/brand-mark.png" alt="" className="mb-3 h-16 w-16 brightness-0 invert" />
+        <p className="mb-8 text-2xl font-black tracking-tight">TheBeetamin</p>
+        <section className="w-full max-w-md rounded-t-[28px] bg-[#F7F8F7] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7 text-[#10231C]">
+          <h1 className="text-center text-xl font-bold">
+            {mode === 'signup' ? 'Create your account' : 'Welcome back'}
+          </h1>
+          <p className="mt-1 text-center text-sm text-[#5C6B66]">
+            Your plan, sessions, and reports stay on this account.
+          </p>
+          <div className="mt-5">
+            {mode === 'signup' ? (
+              <SignUp
+                routing="hash"
+                signInUrl="/app/login"
+                forceRedirectUrl="/app/enter"
+                fallbackRedirectUrl="/app/enter"
+                appearance={appearance}
+              />
+            ) : (
+              <SignIn
+                routing="hash"
+                signUpUrl="/app/login?mode=signup"
+                forceRedirectUrl="/app/enter"
+                fallbackRedirectUrl="/app/enter"
+                appearance={appearance}
+              />
+            )}
+          </div>
+          <p className="mt-4 text-center text-xs leading-relaxed text-[#5C6B66]">
+            By continuing you agree to the{' '}
+            <Link href="/terms" className="font-semibold text-[#0F6E56]">Terms</Link> and{' '}
+            <Link href="/privacy" className="font-semibold text-[#0F6E56]">Privacy Policy</Link>.
+          </p>
+          <Link href="/sign-in" className="mt-4 block text-center text-sm font-semibold text-[#0F6E56]">
+            Nutritionist sign-in
+          </Link>
+        </section>
       </div>
-
-      <div className="mt-4 w-full rounded-[28px] bg-white px-4 py-5 shadow-sm">
-        {mode === 'signup' ? (
-          <SignUp
-            routing="hash"
-            signInUrl="/app/login"
-            forceRedirectUrl="/app/enter"
-            fallbackRedirectUrl="/app/enter"
-            appearance={appearance}
-          />
-        ) : (
-          <SignIn
-            routing="hash"
-            signUpUrl="/app/login?mode=signup"
-            forceRedirectUrl="/app/enter"
-            fallbackRedirectUrl="/app/enter"
-            appearance={appearance}
-          />
-        )}
-      </div>
-
-      <Link href="/sign-in" className="mt-5 text-sm font-semibold text-[#0F766E]">
-        Nutritionist sign-in
-      </Link>
     </div>
   )
 }
 
 export default function AppLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#F4F7F5]" />}>
-      <AuthCard />
+    <Suspense fallback={<div className="min-h-dvh bg-[#0F6E56]" />}>
+      <AccountSheet />
     </Suspense>
   )
 }
