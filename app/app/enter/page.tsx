@@ -1,31 +1,17 @@
-'use client'
-
-import { useEffect } from 'react'
-import { useUser } from '@clerk/nextjs'
-import { useRouter } from 'next/navigation'
+import { auth, currentUser } from '@clerk/nextjs/server'
+import { redirect } from 'next/navigation'
+import { appProfileReady } from '@/lib/app-onboarding'
 import { isNutritionistEmail } from '@/lib/nutritionist-config'
 
-export default function AppEnterPage() {
-  const { isLoaded, isSignedIn, user } = useUser()
-  const router = useRouter()
+export default async function AppEnterPage() {
+  const { userId } = await auth()
+  if (!userId) redirect('/app/login')
 
-  useEffect(() => {
-    if (!isLoaded) return
-    if (!isSignedIn || !user) {
-      router.replace('/app/login')
-      return
-    }
-    const email = user.primaryEmailAddress?.emailAddress ?? ''
-    if (isNutritionistEmail(email)) {
-      router.replace('/nutritionist')
-      return
-    }
-    router.replace('/app/home')
-  }, [isLoaded, isSignedIn, user, router])
+  const user = await currentUser()
+  const email =
+    user?.primaryEmailAddress?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? ''
+  if (isNutritionistEmail(email)) redirect('/nutritionist')
 
-  return (
-    <div className="grid min-h-screen place-items-center bg-[#F6F3EC] text-sm text-[#6B7280]">
-      Opening your account…
-    </div>
-  )
+  if (await appProfileReady()) redirect('/app/home')
+  redirect('/app/start')
 }
