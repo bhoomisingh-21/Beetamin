@@ -2,7 +2,7 @@
 
 import { SignIn, SignUp, useUser } from '@clerk/nextjs'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 
 const appearance = {
@@ -34,23 +34,60 @@ function AccountSheet() {
   const mode = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { isLoaded, isSignedIn } = useUser()
   const router = useRouter()
+  const [stage, setStage] = useState<'leaf' | 'word' | 'sheet'>('leaf')
 
   useEffect(() => {
     if (isLoaded && isSignedIn) router.replace('/app/enter')
   }, [isLoaded, isSignedIn, router])
 
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      setStage('sheet')
+      return
+    }
+    const word = window.setTimeout(() => setStage('word'), 700)
+    const sheet = window.setTimeout(() => setStage('sheet'), 1700)
+    return () => {
+      window.clearTimeout(word)
+      window.clearTimeout(sheet)
+    }
+  }, [])
+
+  const open = stage !== 'sheet'
+
   return (
-    <div className="flex min-h-dvh flex-col bg-[#0F6E56] text-white">
-      <header className="flex items-center justify-between px-5 pb-8 pt-[max(1rem,env(safe-area-inset-top))] text-sm font-semibold">
-        <span className="opacity-0">Account</span>
-        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'} className="text-white/90">
+    <div className="relative min-h-dvh bg-[#F7F8F7]">
+      <div
+        className={`fixed inset-0 z-30 flex items-center justify-center bg-[#0F6E56] text-white transition-transform duration-700 ease-out ${
+          open ? 'translate-y-0' : '-translate-y-full'
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <img
+            src="/brand-mark.png"
+            alt=""
+            className="h-16 w-16 brightness-0 invert animate-[app-pop_0.7s_ease-out]"
+          />
+          <p
+            className="text-3xl font-black tracking-tight transition-all duration-500 ease-out"
+            style={{
+              opacity: stage === 'leaf' ? 0 : 1,
+              transform: stage === 'leaf' ? 'translateX(28px)' : 'translateX(0)',
+            }}
+          >
+            TheBeetamin
+          </p>
+        </div>
+      </div>
+    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[#F7F8F7] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-[#10231C]">
+      <div className="flex justify-end text-sm font-semibold">
+        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'} className="text-[#0F6E56]">
           {mode === 'signup' ? 'Already a user?' : 'Create account'}
         </Link>
-      </header>
-      <div className="flex flex-1 flex-col items-center justify-end">
-        <img src="/brand-mark.png" alt="" className="mb-3 h-16 w-16 brightness-0 invert" />
-        <p className="mb-8 text-2xl font-black tracking-tight">TheBeetamin</p>
-        <section className="w-full max-w-md rounded-t-[28px] bg-[#F7F8F7] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7 text-[#10231C]">
+      </div>
+      <div className="flex flex-1 flex-col justify-center">
+        <section>
           <h1 className="text-center text-xl font-bold">
             {mode === 'signup' ? 'Create your account' : 'Welcome back'}
           </h1>
@@ -86,6 +123,7 @@ function AccountSheet() {
           </Link>
         </section>
       </div>
+    </div>
     </div>
   )
 }
