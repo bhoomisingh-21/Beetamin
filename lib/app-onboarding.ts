@@ -14,8 +14,11 @@ export type AppOnboardingInput = {
   weightKg?: number | null
 }
 
-function profileReady(client: { name?: string | null; assessment_goal?: string | null } | null) {
-  return Boolean(client?.name?.trim() && client?.assessment_goal?.trim())
+function profileReady(client: { assessment_meta?: unknown } | null) {
+  const meta = client?.assessment_meta
+  if (!meta || typeof meta !== 'object') return false
+  const onboarding = (meta as { app_onboarding?: { completed_at?: string } }).app_onboarding
+  return Boolean(onboarding?.completed_at)
 }
 
 export async function appProfileReady(): Promise<boolean> {

@@ -80,14 +80,17 @@ function AccountSheet() {
           </p>
         </div>
       </div>
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[#F7F8F7] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] text-[#10231C]">
-      <div className="flex justify-end text-sm font-semibold">
-        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'} className="text-[#0F6E56]">
+    <div className="flex min-h-dvh flex-col bg-[#0F6E56]">
+      <div className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] text-sm font-semibold text-white">
+        <span />
+        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'}>
           {mode === 'signup' ? 'Already a user?' : 'Create account'}
         </Link>
       </div>
-      <div className="flex flex-1 flex-col justify-center">
-        <section>
+      <div className="flex flex-1 flex-col items-center justify-end">
+        <img src="/brand-mark.png" alt="" className="mb-2 h-12 w-12 brightness-0 invert" />
+        <p className="mb-6 text-2xl font-black text-white">TheBeetamin</p>
+        <section className="w-full max-w-md rounded-t-[28px] bg-[#F7F8F7] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7 text-[#10231C]">
           <h1 className="text-center text-xl font-bold">
             {mode === 'signup' ? 'Create your account' : 'Welcome back'}
           </h1>

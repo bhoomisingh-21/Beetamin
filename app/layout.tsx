@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { Inter, Newsreader } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import {
@@ -139,7 +140,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const ua = (await headers()).get('user-agent') ?? ''
+  const nativeApp = ua.includes('TheBeetaminApp')
+
   return (
     <ClerkProvider
       signInUrl={signInUrl}
@@ -148,17 +152,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <html lang="en" className="antialiased">
         <head>
-          <GoogleTagManagerHead />
-          <AhrefsAnalyticsHead />
-          <MetaPixelHead />
+          {nativeApp ? null : (
+            <>
+              <GoogleTagManagerHead />
+              <AhrefsAnalyticsHead />
+              <MetaPixelHead />
+            </>
+          )}
         </head>
         <body className={`${inter.className} ${newsreader.variable} overflow-x-hidden bg-[#010803] text-white`}>
-          <MetaPixelNoscript />
-          <GoogleTagManagerBody />
-          <AnalyticsScripts />
-          <MetaPixelClientBootstrap />
-          <MetaPixelPageView />
-          <MetaPurchaseConsumer />
+          {nativeApp ? null : (
+            <>
+              <MetaPixelNoscript />
+              <GoogleTagManagerBody />
+              <AnalyticsScripts />
+              <MetaPixelClientBootstrap />
+              <MetaPixelPageView />
+              <MetaPurchaseConsumer />
+            </>
+          )}
           <WebSiteJsonLd />
           <OrganizationJsonLd />
           <MedicalServiceJsonLd />
@@ -168,8 +180,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CrawlableSiteNav />
           <AssessmentProfileSync />
           <NativeAppShell />
-          <SiteEntryPopup />
-          <LanguageSwitcher />
+          {nativeApp ? null : (
+            <>
+              <SiteEntryPopup />
+              <LanguageSwitcher />
+            </>
+          )}
           {children}
         </body>
       </html>

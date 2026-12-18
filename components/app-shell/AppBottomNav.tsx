@@ -26,8 +26,8 @@ export function AppBottomNav() {
             <li key={href}>
               <Link
                 href={href}
-                className={`flex flex-col items-center gap-1 px-2 py-3 text-[11px] font-semibold ${
-                  active ? 'text-[#0F766E]' : 'text-[#9CA3AF]'
+                className={`mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold ${
+                  active ? 'bg-[#E7F3EF] text-[#0F6E56]' : 'text-[#8A9692]'
                 }`}
               >
                 <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
