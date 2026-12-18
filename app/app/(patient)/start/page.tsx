@@ -88,7 +88,7 @@ export default function AppStartPage() {
     <AppScreen>
       <div className="flex flex-1 flex-col px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
         <AppProgress step={step + 1} total={STEPS + 1} />
-        <div key={step} className="mt-8 flex-1 animate-[app-pop_0.35s_ease-out]">
+        <div key={step} className="mt-8 flex-1 animate-[app-step_0.28s_ease-out]">
           {step === 0 ? (
             <>
               <h1 className="text-2xl font-bold">What should we call you?</h1>

@@ -161,6 +161,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           )}
         </head>
         <body className={`${inter.className} ${newsreader.variable} overflow-x-hidden bg-[#010803] text-white`}>
+          <script
+            dangerouslySetInnerHTML={{
+              __html:
+                "if(navigator.userAgent.indexOf('TheBeetaminApp')!==-1){document.documentElement.setAttribute('data-native-app','android')}",
+            }}
+          />
           {nativeApp ? null : (
             <>
               <MetaPixelNoscript />

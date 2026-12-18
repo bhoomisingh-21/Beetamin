@@ -20,8 +20,8 @@ export function NativeAppShell() {
 
       const { StatusBar, Style } = await import('@capacitor/status-bar')
       try {
-        await StatusBar.setBackgroundColor({ color: '#0A0F0A' })
-        await StatusBar.setStyle({ style: Style.Dark })
+        await StatusBar.setBackgroundColor({ color: '#F4F7F5' })
+        await StatusBar.setStyle({ style: Style.Light })
         await StatusBar.setOverlaysWebView({ overlay: false })
       } catch {
         /* Status bar plugin is Android-only at runtime. */

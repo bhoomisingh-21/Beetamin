@@ -13,6 +13,7 @@ const TABS = [
 
 export function AppBottomNav() {
   const pathname = usePathname()
+  if (pathname.startsWith('/app/start')) return null
 
   return (
     <nav

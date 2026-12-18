@@ -174,9 +174,19 @@ body {
 }
 
 /* Capacitor Android shell only (dataset set by NativeAppShell). */
+html[data-native-app],
+html[data-native-app] body {
+  background: #f4f7f5;
+  color: #10231c;
+}
 html[data-native-app] body {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+@keyframes app-step {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes app-pop {

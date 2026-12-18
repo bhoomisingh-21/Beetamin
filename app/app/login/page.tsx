@@ -34,27 +34,33 @@ function AccountSheet() {
   const mode = params.get('mode') === 'signup' ? 'signup' : 'signin'
   const { isLoaded, isSignedIn } = useUser()
   const router = useRouter()
-  const [stage, setStage] = useState<'leaf' | 'word' | 'sheet'>('leaf')
+  const [stage, setStage] = useState<'leaf' | 'word' | 'sheet'>('sheet')
 
   useEffect(() => {
     if (isLoaded && isSignedIn) router.replace('/app/enter')
   }, [isLoaded, isSignedIn, router])
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
+    if (isSignedIn) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (sessionStorage.getItem('tb-intro') === '1') return
+    setStage('leaf')
+    const word = window.setTimeout(() => setStage('word'), 650)
+    const sheet = window.setTimeout(() => {
       setStage('sheet')
-      return
-    }
-    const word = window.setTimeout(() => setStage('word'), 700)
-    const sheet = window.setTimeout(() => setStage('sheet'), 1700)
+      sessionStorage.setItem('tb-intro', '1')
+    }, 1500)
     return () => {
       window.clearTimeout(word)
       window.clearTimeout(sheet)
     }
-  }, [])
+  }, [isSignedIn])
 
   const open = stage !== 'sheet'
+
+  if (!isLoaded || isSignedIn) {
+    return <div className="min-h-dvh bg-[#F4F7F5]" />
+  }
 
   return (
     <div className="relative min-h-dvh bg-[#F7F8F7]">
