@@ -5,6 +5,9 @@ import { useUser } from '@clerk/nextjs'
 import { useRouter } from 'next/navigation'
 import { Gift, MapPin, X } from 'lucide-react'
 import { AppOnboardFooter, AppOption, AppProgress, AppScreen } from '@/components/app-shell/ui'
+import { HeightWheel, NumberWheel } from '@/components/app-shell/WheelPicker'
+import { PostOnboarding } from '@/components/app-shell/PostOnboarding'
+import { markPostOnboardingDone } from '@/components/app-shell/HomePostGate'
 import { saveAppOnboarding } from '@/lib/app-onboarding'
 import { applyReferralCode } from '@/lib/referral'
 
@@ -56,15 +59,16 @@ export default function AppStartPage() {
   const [language, setLanguage] = useState('')
   const [goals, setGoals] = useState<string[]>([])
   const [gender, setGender] = useState('')
-  const [age, setAge] = useState('')
+  const [age, setAge] = useState(25)
   const [activity, setActivity] = useState('')
-  const [height, setHeight] = useState('')
-  const [weight, setWeight] = useState('')
-  const [targetWeight, setTargetWeight] = useState('')
+  const [height, setHeight] = useState(165)
+  const [weight, setWeight] = useState(60)
+  const [targetWeight, setTargetWeight] = useState(55)
   const [conditions, setConditions] = useState<string[]>([])
   const [diet, setDiet] = useState('')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [posted, setPosted] = useState(false)
 
   useEffect(() => {
     const stored = sessionStorage.getItem('referralCode')
@@ -98,23 +102,7 @@ export default function AppStartPage() {
     if (step === 1 && !language) return setError('Choose a language.')
     if (step === 2 && goals.length === 0) return setError('Select at least one.')
     if (step === 3 && !gender) return setError('Select your biological sex.')
-    if (step === 4) {
-      const years = Number(age)
-      if (!Number.isFinite(years) || years < 13 || years > 100) return setError('Enter an age between 13 and 100.')
-    }
     if (step === 5 && !activity) return setError('Choose an activity level.')
-    if (step === 6) {
-      const cm = Number(height)
-      if (!Number.isFinite(cm) || cm < 80 || cm > 250) return setError('Enter a height between 80 and 250 cm.')
-    }
-    if (step === 7) {
-      const kg = Number(weight)
-      if (!Number.isFinite(kg) || kg < 25 || kg > 300) return setError('Enter your current weight.')
-    }
-    if (step === 8) {
-      const kg = Number(targetWeight)
-      if (!Number.isFinite(kg) || kg < 25 || kg > 300) return setError('Enter your target weight.')
-    }
     if (step === 9 && conditions.length === 0) return setError('Select at least one option.')
     if (step === 10 && !diet) return setError('Choose how you eat.')
     if (step < STEPS - 1) {
@@ -134,10 +122,10 @@ export default function AppStartPage() {
       goals,
       diet,
       activity,
-      heightCm: Number(height),
-      age: Number(age),
-      weightKg: Number(weight),
-      targetWeightKg: Number(targetWeight),
+      heightCm: height,
+      age,
+      weightKg: weight,
+      targetWeightKg: targetWeight,
       city,
       language,
       gender,
@@ -155,12 +143,26 @@ export default function AppStartPage() {
     if (language && language !== 'other' && language !== 'en') {
       document.cookie = `googtrans=/en/${language};path=/`
     }
-    router.replace('/app/home')
+    setPosted(true)
+  }
+
+  if (posted) {
+    return (
+      <PostOnboarding
+        name={name}
+        weightKg={weight}
+        targetWeightKg={targetWeight}
+        onDone={() => {
+          markPostOnboardingDone()
+          router.replace('/app/home')
+        }}
+      />
+    )
   }
 
   return (
     <AppScreen>
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh flex-col bg-[#F7F7F5]">
         <div className="px-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <AppProgress step={step + 1} total={STEPS} />
         </div>
@@ -271,7 +273,10 @@ export default function AppStartPage() {
           {step === 4 ? (
             <>
               <h1 className="text-center text-[28px] font-bold tracking-tight">How old are you?</h1>
-              <Field label="Age" value={age} onChange={setAge} mode="numeric" placeholder="Years" />
+              <p className="mt-2 text-center text-[14px] text-[#8A8A8A]">Age helps us personalize your nutrition plan.</p>
+              <div className="mt-8">
+                <NumberWheel min={13} max={100} value={age} onChange={setAge} />
+              </div>
             </>
           ) : null}
 
@@ -294,22 +299,31 @@ export default function AppStartPage() {
 
           {step === 6 ? (
             <>
-              <h1 className="text-center text-[28px] font-bold tracking-tight">What is your height?</h1>
-              <Field label="Height (cm)" value={height} onChange={setHeight} mode="decimal" placeholder="165" />
+              <h1 className="text-center text-[28px] font-bold tracking-tight">How tall are you?</h1>
+              <p className="mx-auto mt-2 max-w-[280px] text-center text-[14px] leading-relaxed text-[#8A8A8A]">
+                Your height will help us calculate important body stats for your recovery plan.
+              </p>
+              <HeightWheel cm={height} onChange={setHeight} />
             </>
           ) : null}
 
           {step === 7 ? (
             <>
               <h1 className="text-center text-[28px] font-bold tracking-tight">What is your current weight?</h1>
-              <Field label="Weight (kg)" value={weight} onChange={setWeight} mode="decimal" placeholder="60" />
+              <p className="mt-2 text-center text-[14px] text-[#8A8A8A]">Scroll to choose your weight in kilograms.</p>
+              <div className="mt-8">
+                <NumberWheel min={30} max={180} value={weight} onChange={setWeight} suffix=" kg" />
+              </div>
             </>
           ) : null}
 
           {step === 8 ? (
             <>
               <h1 className="text-center text-[28px] font-bold tracking-tight">What is your target weight?</h1>
-              <Field label="Target weight (kg)" value={targetWeight} onChange={setTargetWeight} mode="decimal" placeholder="55" />
+              <p className="mt-2 text-center text-[14px] text-[#8A8A8A]">This becomes the goal on your setup screen.</p>
+              <div className="mt-8">
+                <NumberWheel min={30} max={180} value={targetWeight} onChange={setTargetWeight} suffix=" kg" />
+              </div>
             </>
           ) : null}
 
@@ -351,32 +365,5 @@ export default function AppStartPage() {
         />
       </div>
     </AppScreen>
-  )
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-  mode,
-  placeholder,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  mode: 'decimal' | 'numeric'
-  placeholder?: string
-}) {
-  return (
-    <label className="mt-6 block text-sm font-medium">
-      {label}
-      <input
-        value={value}
-        inputMode={mode}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-2 h-12 w-full rounded-xl border border-[#1B6B4A] bg-white px-4 outline-none"
-      />
-    </label>
   )
 }

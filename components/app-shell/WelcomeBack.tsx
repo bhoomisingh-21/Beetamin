@@ -19,7 +19,7 @@ export function WelcomeBack({ name, onDone }: { name: string; onDone: () => void
   }, [onDone])
 
   return (
-    <div className="relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#F7F7F7] px-6 pt-[max(5.5rem,env(safe-area-inset-top))] text-center">
+    <div className="app-patient relative flex min-h-dvh flex-col items-center overflow-hidden bg-[#F7F7F7] px-6 pt-[max(5.5rem,env(safe-area-inset-top))] text-center">
       <p className="text-[22px] font-medium text-[#2A2A2A]">Welcome back</p>
       <h1 className="mt-1 text-[42px] font-bold tracking-tight text-[#1A1A1A]">{name}!</h1>
       <div className="pointer-events-none absolute inset-0" aria-hidden>

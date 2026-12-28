@@ -4,7 +4,7 @@ import { SignIn, SignUp, useClerk, useUser } from '@clerk/nextjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Check, Hourglass } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { EmailMark, GoogleMark } from '@/components/app-shell/BrandIcons'
 
 const appearance = {
@@ -39,15 +39,22 @@ function isGmail(value: string) {
 
 function Splash() {
   return (
-    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#1B6B4A] text-white">
-      <div className="flex items-center gap-3">
-        <img src="/brand-mark.png" alt="" className="h-12 w-12 brightness-0 invert" />
-        <p className="text-[28px] font-semibold tracking-tight">TheBeetamin</p>
+    <div className="app-patient fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden bg-[#1B6B4A] text-white">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,#2E8B68_0%,#1B6B4A_55%,#14553A_100%)]" />
+      <div className="relative flex flex-col items-center">
+        <img
+          src="/brand-mark.png"
+          alt=""
+          className="h-16 w-16 animate-[app-intro-logo_0.7s_ease-out] brightness-0 invert"
+        />
+        <p className="mt-4 animate-[app-intro-word_0.7s_ease-out_0.15s_both] text-[32px] font-extrabold tracking-tight">
+          TheBeetamin
+        </p>
+        <span className="mt-8 h-1 w-16 animate-[app-intro-line_0.8s_ease-out_0.35s_both] rounded-full bg-white/80" />
+        <p className="mt-10 max-w-[240px] animate-[app-intro-word_0.7s_ease-out_0.45s_both] text-center text-[17px] font-medium leading-snug">
+          Your complete guide to fixing nutrient deficiencies
+        </p>
       </div>
-      <Hourglass className="mt-10 h-10 w-10 text-white" strokeWidth={1.6} />
-      <p className="mt-16 max-w-[240px] text-center text-[17px] font-medium leading-snug">
-        Your complete guide to fixing nutrient deficiencies
-      </p>
     </div>
   )
 }
@@ -76,7 +83,7 @@ function AccountSheet() {
     const hide = window.setTimeout(() => {
       setSplash(false)
       sessionStorage.setItem('tb-intro', '1')
-    }, 1800)
+    }, 2400)
     return () => window.clearTimeout(hide)
   }, [])
 
@@ -123,7 +130,7 @@ function AccountSheet() {
   }
 
   return (
-    <div className="relative min-h-dvh bg-[#1B6B4A]">
+    <div className="app-patient relative min-h-dvh bg-[#1B6B4A]">
       {splash ? <Splash /> : null}
       <div className="flex min-h-dvh flex-col bg-[#1B6B4A]">
         <div className="flex items-center justify-between px-5 pt-[max(1.1rem,env(safe-area-inset-top))] text-[15px] font-medium text-white">

@@ -4,7 +4,7 @@ export const APP_GREEN = '#1B6B4A'
 
 export function AppScreen({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[#F5F5F5] text-[#1A1A1A]">
+    <div className="app-patient mx-auto flex min-h-dvh w-full max-w-md flex-col bg-[#F7F7F5] text-[#1A1A1A]">
       {children}
     </div>
   )

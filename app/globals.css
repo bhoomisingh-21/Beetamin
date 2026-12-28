@@ -205,6 +205,34 @@ html[data-native-app] body {
   100% { transform: translateY(110vh) rotate(240deg); opacity: 0.9; }
 }
 
+@keyframes app-intro-logo {
+  0% { transform: scale(0.72); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes app-intro-word {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes app-intro-line {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.app-patient {
+  font-family: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+}
+
+.app-wheel {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.app-wheel::-webkit-scrollbar {
+  display: none;
+}
+
 .app-gmail-auth .cl-socialButtonsRoot,
 .app-gmail-auth .cl-socialButtons,
 .app-gmail-auth .cl-socialButtonsBlockButton,

@@ -35,7 +35,7 @@ export default function AppEnterPage() {
   }, [ready, router])
 
   if (!isLoaded || !isSignedIn || ready === null) {
-    return <div className="min-h-dvh bg-[#F7F7F7]" />
+    return <div className="app-patient min-h-dvh bg-[#F7F7F7]" />
   }
 
   const name = user?.firstName || user?.fullName?.split(' ')[0] || 'there'

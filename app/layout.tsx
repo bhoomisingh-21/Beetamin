@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-import { Inter, Newsreader } from 'next/font/google'
+import { Inter, Newsreader, Plus_Jakarta_Sans } from 'next/font/google'
 import { ClerkProvider } from '@clerk/nextjs'
 import {
   FAQJsonLd,
@@ -33,6 +33,12 @@ const newsreader = Newsreader({
   display: 'swap',
   style: ['normal', 'italic'],
   weight: ['400', '500', '600'],
+})
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-app',
+  display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
 })
 
 const signInUrl = process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL ?? '/sign-in'
@@ -160,7 +166,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </>
           )}
         </head>
-        <body className={`${inter.className} ${newsreader.variable} overflow-x-hidden bg-[#010803] text-white`}>
+        <body className={`${inter.className} ${newsreader.variable} ${jakarta.variable} overflow-x-hidden bg-[#010803] text-white`}>
           <script
             dangerouslySetInnerHTML={{
               __html:
