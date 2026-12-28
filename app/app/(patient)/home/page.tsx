@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { currentUser } from '@clerk/nextjs/server'
 import { ArrowRight, CalendarDays, ClipboardList, FlaskConical, Utensils } from 'lucide-react'
 import { loadPatientBundle } from '@/lib/app-patient-data'
+import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { CORE_PLAN_PRICING } from '@/lib/pricing-promo'
 import { HomeAssessmentPopup } from '@/components/app-shell/HomeAssessmentPopup'
 import { HomePostGate } from '@/components/app-shell/HomePostGate'
@@ -61,21 +62,36 @@ export default async function AppHomePage() {
         </Link>
       </header>
 
-      <section className="overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,#1B6B4A_0%,#148F6A_48%,#F0A15A_100%)] p-5 text-white shadow-sm">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-white/80">We measure what matters</p>
+      <section className="overflow-hidden rounded-[28px] bg-[#143D2C] p-5 text-white shadow-sm">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[#C4A35A]">We measure what matters</p>
         <h1 className="mt-2 text-[30px] font-extrabold leading-tight tracking-tight">
           Tired all day.
           <br />
           We know exactly why.
         </h1>
-        <p className="mt-3 text-[14px] leading-relaxed text-white/90">
+        <p className="mt-3 text-[14px] leading-relaxed text-white/85">
           Free 2-minute health assessment. See your Vitamin D, Iron, B12 and Omega-3 gaps, then unlock the 12-page report for ₹39.
         </p>
         <Link
           href={report ? `/report/${report.report_id}` : '/assessment'}
-          className="mt-4 flex h-12 items-center justify-center rounded-xl bg-white text-[15px] font-bold text-[#1B6B4A]"
+          className="mt-4 flex h-12 items-center justify-center rounded-xl bg-[#C4A35A] text-[15px] font-bold text-[#143D2C]"
         >
           {report ? 'Open my report' : 'Take your free assessment'}
+        </Link>
+      </section>
+
+      <section className="grid grid-cols-3 gap-2">
+        <Link href="/assessment" className="rounded-2xl bg-white px-2 py-3 text-center shadow-sm">
+          <p className="text-[11px] font-semibold text-[#6B7280]">Report</p>
+          <p className="mt-1 text-[16px] font-extrabold text-[#143D2C]">₹39</p>
+        </Link>
+        <Link href="/booking/checkout?plan=booster" className="rounded-2xl bg-white px-2 py-3 text-center shadow-sm">
+          <p className="text-[11px] font-semibold text-[#6B7280]">1+1 pack</p>
+          <p className="mt-1 text-[16px] font-extrabold text-[#143D2C]">₹{BOOSTER_TRIAL_PLAN.priceInr}</p>
+        </Link>
+        <Link href="/booking/checkout" className="rounded-2xl bg-[#1B6B4A] px-2 py-3 text-center text-white shadow-sm">
+          <p className="text-[11px] font-semibold text-white/80">90 days</p>
+          <p className="mt-1 text-[16px] font-extrabold">₹3,999</p>
         </Link>
       </section>
 
@@ -102,18 +118,18 @@ export default async function AppHomePage() {
         </div>
       </section>
 
-      <Link href="/app/plan" className="block rounded-[28px] bg-[#FFF1E4] px-4 py-4">
+      <Link href="/app/plan" className="block rounded-[28px] bg-[#E7F3EF] px-4 py-4">
         <div className="flex items-center gap-3">
-          <Utensils className="h-5 w-5 text-[#C56A1A]" />
+          <Utensils className="h-5 w-5 text-[#1B6B4A]" />
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[#9A4E12]">
+            <p className="font-bold text-[#143D2C]">
               {planTitle ? 'Your diet plan is ready' : 'Your personalised diet plan'}
             </p>
-            <p className="text-[13px] text-[#8A5A32]">
+            <p className="text-[13px] text-[#4B6358]">
               {planTitle || 'Built after your assessment and nutritionist consult.'}
             </p>
           </div>
-          <ArrowRight className="h-5 w-5 text-[#C56A1A]" />
+          <ArrowRight className="h-5 w-5 text-[#1B6B4A]" />
         </div>
       </Link>
 
@@ -127,7 +143,7 @@ export default async function AppHomePage() {
         ))}
       </section>
 
-      <section className="rounded-[28px] bg-[#1B6B4A] p-5 text-white">
+      <section className="rounded-[28px] bg-[#143D2C] p-5 text-white">
         <p className="text-[13px] font-medium text-white/80">90-day recovery plan</p>
         <p className="mt-1 text-[32px] font-extrabold">₹{CORE_PLAN_PRICING.priceInr.toLocaleString('en-IN')}</p>
         <p className="mt-1 text-[13px] text-white/80">One time. 6 nutritionist sessions. No subscription.</p>
@@ -138,7 +154,7 @@ export default async function AppHomePage() {
         </div>
         <Link
           href="/booking/checkout"
-          className="mt-4 flex h-11 items-center justify-center rounded-xl bg-white text-[14px] font-bold text-[#1B6B4A]"
+          className="mt-4 flex h-11 items-center justify-center rounded-xl bg-[#C4A35A] text-[14px] font-bold text-[#143D2C]"
         >
           See the 90-day plan
         </Link>
@@ -156,8 +172,8 @@ export default async function AppHomePage() {
                 : 'Book a consult'}
           </p>
         </Link>
-        <Link href={report ? `/report/${report.report_id}` : '/assessment'} className="rounded-[28px] bg-[#FFE8F0] p-4">
-          <FlaskConical className="h-5 w-5 text-[#C2415A]" />
+        <Link href={report ? `/report/${report.report_id}` : '/assessment'} className="rounded-[28px] bg-white p-4 shadow-sm">
+          <FlaskConical className="h-5 w-5 text-[#1B6B4A]" />
           <p className="mt-3 font-bold">₹39 report</p>
           <p className="mt-1 text-[13px] text-[#6B7280]">{report ? 'Latest report ready' : 'Start free check'}</p>
         </Link>

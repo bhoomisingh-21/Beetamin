@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { PostOnboarding } from '@/components/app-shell/PostOnboarding'
 
-const KEY = 'tb-post-v1'
+const KEY = 'tb-post-v2'
 
 export function markPostOnboardingDone() {
   try {

@@ -12,6 +12,7 @@ import {
   Utensils,
   X,
 } from 'lucide-react'
+import { BOOSTER_TRIAL_PLAN } from '@/lib/booster-plan'
 import { CORE_PLAN_PRICING } from '@/lib/pricing-promo'
 
 const SETUP_ITEMS = [
@@ -41,6 +42,7 @@ export function PostOnboarding({
 }) {
   const [phase, setPhase] = useState<'setup' | 'plan' | 'why' | 'assess' | 'remind' | 'last'>('setup')
   const [readyCount, setReadyCount] = useState(0)
+  const [picked, setPicked] = useState<'report' | 'session' | 'full'>('full')
   const first = name.trim().split(' ')[0] || 'there'
   const delta = Math.round((weightKg - targetWeightKg) * 10) / 10
   const goalLabel =
@@ -102,33 +104,80 @@ export function PostOnboarding({
         >
           <X className="h-4 w-4" />
         </button>
-        <div className="bg-[linear-gradient(180deg,#FFF4E8_0%,#FFE1C2_42%,#FFFFFF_100%)] px-5 pb-8 pt-16 text-center">
-          <p className="mx-auto inline-flex rounded-full border border-[#F0C9A0] bg-white px-3 py-1 text-[12px] font-semibold text-[#C56A1A]">
-            One-time plan. Available after your assessment
+        <div className="bg-[#F4F7F4] px-5 pb-8 pt-16 text-center">
+          <p className="mx-auto inline-flex rounded-full bg-white px-3 py-1 text-[12px] font-semibold text-[#1B6B4A]">
+            One-time plans. No subscription
           </p>
-          <h1 className="mt-5 text-[34px] font-extrabold tracking-tight">
-            TheBeetamin <span className="text-[#E07A3D]">90-Day</span>
+          <h1 className="mt-5 text-[32px] font-extrabold leading-tight tracking-tight text-[#143D2C]">
+            Pick your
+            <span className="block text-[#1B6B4A]">TheBeetamin plan</span>
           </h1>
-          <p className="mt-2 text-[16px] text-[#4A4A4A]">
-            Starting at ₹{CORE_PLAN_PRICING.priceInr.toLocaleString('en-IN')}
-            <span className="ml-2 text-[#9A9A9A] line-through">₹{CORE_PLAN_PRICING.listPriceInr.toLocaleString('en-IN')}</span>
+          <p className="mt-2 text-[15px] text-[#4B6358]">
+            Report ₹39 · Session pack ₹{BOOSTER_TRIAL_PLAN.priceInr} · Full plan ₹
+            {CORE_PLAN_PRICING.priceInr.toLocaleString('en-IN')}
           </p>
         </div>
         <div className="px-5">
-          <p className="text-center text-[13px] font-semibold text-[#1B6B4A]">— Pick the plan that fits you —</p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border-2 border-[#1B6B4A] bg-white p-4">
+          <p className="text-center text-[13px] font-semibold text-[#1B6B4A]">Pick the plan that fits you</p>
+          <div className="mt-4 space-y-3">
+            <button
+              type="button"
+              onClick={() => setPicked('report')}
+              className={`w-full rounded-2xl border bg-white p-4 text-left ${
+                picked === 'report' ? 'border-[#1B6B4A] ring-2 ring-[#1B6B4A]/20' : 'border-[#E4EBE6]'
+              }`}
+            >
+              <span className="rounded-full bg-[#E7F3EF] px-2 py-0.5 text-[11px] font-bold text-[#1B6B4A]">Report</span>
+              <div className="mt-2 flex items-end justify-between">
+                <div>
+                  <p className="text-[15px] font-bold text-[#143D2C]">12-page PDF</p>
+                  <p className="text-[12px] text-[#6B7280]">After the free assessment</p>
+                </div>
+                <p className="text-[22px] font-extrabold text-[#143D2C]">₹39</p>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPicked('session')}
+              className={`w-full rounded-2xl border bg-white p-4 text-left ${
+                picked === 'session' ? 'border-[#1B6B4A] ring-2 ring-[#1B6B4A]/20' : 'border-[#E4EBE6]'
+              }`}
+            >
+              <span className="rounded-full bg-[#E7F3EF] px-2 py-0.5 text-[11px] font-bold text-[#1B6B4A]">1+1 sessions</span>
+              <div className="mt-2 flex items-end justify-between">
+                <div>
+                  <p className="text-[15px] font-bold text-[#143D2C]">Trial pack</p>
+                  <p className="text-[12px] text-[#6B7280]">1 session + 1 free 10-min trial</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[22px] font-extrabold text-[#143D2C]">₹{BOOSTER_TRIAL_PLAN.priceInr}</p>
+                  <p className="text-[12px] text-[#8A8A8A] line-through">₹{BOOSTER_TRIAL_PLAN.listPriceInr}</p>
+                </div>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPicked('full')}
+              className={`w-full rounded-2xl border bg-white p-4 text-left ${
+                picked === 'full' ? 'border-[#1B6B4A] ring-2 ring-[#1B6B4A]/20' : 'border-[#E4EBE6]'
+              }`}
+            >
               <span className="rounded-full bg-[#1B6B4A] px-2 py-0.5 text-[11px] font-bold text-white">Full recovery</span>
-              <p className="mt-3 text-[15px] font-bold">90 Days</p>
-              <p className="text-[20px] font-extrabold">₹3,999</p>
-              <p className="text-[12px] text-[#8A8A8A] line-through">₹9,999</p>
-            </div>
-            <div className="rounded-2xl border border-[#E6E6E6] bg-white p-4">
-              <span className="rounded-full bg-[#FFF1E4] px-2 py-0.5 text-[11px] font-bold text-[#C56A1A]">Report</span>
-              <p className="mt-3 text-[15px] font-bold">PDF plan</p>
-              <p className="text-[20px] font-extrabold">₹39</p>
-              <p className="text-[12px] text-[#8A8A8A]">After free check</p>
-            </div>
+              <div className="mt-2 flex items-end justify-between">
+                <div>
+                  <p className="text-[15px] font-bold text-[#143D2C]">90-day plan</p>
+                  <p className="text-[12px] text-[#6B7280]">6 nutritionist sessions</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[22px] font-extrabold text-[#143D2C]">
+                    ₹{CORE_PLAN_PRICING.priceInr.toLocaleString('en-IN')}
+                  </p>
+                  <p className="text-[12px] text-[#8A8A8A] line-through">
+                    ₹{CORE_PLAN_PRICING.listPriceInr.toLocaleString('en-IN')}
+                  </p>
+                </div>
+              </div>
+            </button>
           </div>
         </div>
         <div className="fixed inset-x-0 bottom-0 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
@@ -137,7 +186,7 @@ export function PostOnboarding({
             onClick={() => setPhase('why')}
             className="flex h-12 w-full items-center justify-center rounded-xl bg-[#1B6B4A] text-[15px] font-semibold text-white"
           >
-            See what you get
+            {picked === 'report' ? 'Continue with ₹39 report' : picked === 'session' ? 'Continue with ₹499 pack' : 'Continue with 90-day plan'}
           </button>
         </div>
       </div>
@@ -187,7 +236,7 @@ export function PostOnboarding({
         <p className="mx-auto mt-3 max-w-[280px] text-center text-[15px] leading-relaxed text-[#6B6B6B]">
           Take the free 2-minute assessment. Your Vitamin D, Iron, B12 and Omega-3 results come back instantly.
         </p>
-        <div className="mx-auto mt-8 grid h-56 w-56 place-items-center rounded-[28px] bg-[linear-gradient(160deg,#FF7A59_0%,#E23D6A_55%,#7A4DFF_100%)] text-center text-white shadow-lg">
+        <div className="mx-auto mt-8 grid h-56 w-56 place-items-center rounded-[28px] bg-[#1B6B4A] text-center text-white shadow-lg">
           <div>
             <Utensils className="mx-auto h-8 w-8" />
             <p className="mt-3 text-[26px] font-extrabold leading-tight">
@@ -215,7 +264,7 @@ export function PostOnboarding({
         <div className="rounded-[28px] bg-[#F4F7F5] px-4 py-8">
           <div className="mx-auto max-w-[280px] rounded-2xl bg-white p-3 shadow-md">
             <div className="flex gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E23D6A] text-white">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#1B6B4A] text-white">
                 <Bell className="h-5 w-5" />
               </span>
               <div>
@@ -253,7 +302,7 @@ export function PostOnboarding({
 
   return (
     <div className="relative flex min-h-dvh items-end bg-[#1A1A1A]/45 px-4 pb-8">
-      <div className="relative w-full overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#3A1020_0%,#7A1E3A_48%,#C2410C_100%)] p-5 text-white shadow-2xl">
+      <div className="relative w-full overflow-hidden rounded-[28px] bg-[#143D2C] p-5 text-white shadow-2xl">
         <button
           type="button"
           onClick={onDone}
@@ -262,20 +311,20 @@ export function PostOnboarding({
         >
           <X className="h-4 w-4" />
         </button>
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFD7A8]">Last chance</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C4A35A]">Last chance</p>
         <h2 className="mt-3 text-[32px] font-black leading-none">
           Your report
           <br />
           is ₹39 today
         </h2>
-        <p className="mt-4 text-[42px] font-black leading-none text-[#FFB086]">₹39</p>
+        <p className="mt-4 text-[42px] font-black leading-none text-[#C4A35A]">₹39</p>
         <ul className="mt-4 space-y-1 text-[14px] text-white/90">
           <li>12-page deficiency recovery PDF</li>
           <li>Indian meal guidance for your gaps</li>
         </ul>
         <Link
           href="/assessment"
-          className="mt-5 flex h-12 items-center justify-center rounded-full bg-[#FF4D8D] text-[14px] font-bold uppercase tracking-wide"
+          className="mt-5 flex h-12 items-center justify-center rounded-full bg-[#C4A35A] text-[14px] font-bold uppercase tracking-wide text-[#143D2C]"
         >
           Get the ₹39 report
         </Link>

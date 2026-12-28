@@ -12,7 +12,7 @@ export function PatientAppFrame({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="app-patient min-h-dvh bg-[#F6F3EE] text-[#1A1A1A]">
+    <div className="app-patient min-h-dvh bg-[#F4F7F4] text-[#1A1A1A]">
       <div className="mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-[max(1rem,env(safe-area-inset-top))]">
         {children}
       </div>
