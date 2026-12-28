@@ -82,6 +82,14 @@ export default clerkMiddleware(async (auth, req) => {
   if (redirectCookie) return redirectCookie
 
   const path = req.nextUrl.pathname
+  const { userId: appUserId } = await auth()
+  if (path.startsWith('/app/') && path !== '/app/login' && !appUserId) {
+    const url = req.nextUrl.clone()
+    url.pathname = '/app/login'
+    url.search = ''
+    url.searchParams.set('mode', 'signin')
+    return NextResponse.redirect(url)
+  }
 
   // ── Admin panel — Clerk account OR verified nut-session with admin email ────
   if (path.startsWith('/admin')) {

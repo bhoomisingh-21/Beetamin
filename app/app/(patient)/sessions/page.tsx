@@ -13,12 +13,12 @@ export default async function AppSessionsPage() {
     <div className="space-y-5">
       <header className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-[#6B7280]">Consultations</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight">Sessions</h1>
+          <p className="text-sm text-[#8A8A8A]">Consultations</p>
+          <h1 className="mt-1 text-[28px] font-bold tracking-tight">Sessions</h1>
         </div>
         <Link
           href="/booking/new"
-          className="rounded-full bg-[#10B981] px-4 py-2 text-sm font-bold text-black"
+          className="rounded-full bg-[#1B6B4A] px-4 py-2 text-sm font-semibold text-white"
         >
           Book
         </Link>

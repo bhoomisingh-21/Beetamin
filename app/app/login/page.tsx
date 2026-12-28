@@ -1,9 +1,11 @@
 'use client'
 
-import { SignIn, SignUp, useUser } from '@clerk/nextjs'
+import { SignIn, SignUp, useClerk, useUser } from '@clerk/nextjs'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { Check, Hourglass } from 'lucide-react'
+import { EmailMark, GoogleMark } from '@/components/app-shell/BrandIcons'
 
 const appearance = {
   layout: { logoPlacement: 'none' as const, socialButtonsVariant: 'iconButton' as const },
@@ -11,135 +13,268 @@ const appearance = {
     rootBox: 'w-full',
     cardBox: 'w-full shadow-none',
     card: 'w-full shadow-none bg-transparent p-0 gap-4',
-    headerTitle: 'text-xl font-bold text-[#10231C] text-center',
+    headerTitle: 'hidden',
     headerSubtitle: 'hidden',
-    socialButtons: 'flex justify-center gap-4',
-    socialButtonsIconButton:
-      'h-14 w-14 rounded-full border border-[#E6EBE8] bg-white shadow-none',
-    dividerRow: 'my-1',
-    dividerText: 'text-xs text-[#8A9692]',
-    formFieldLabel: 'text-sm font-semibold text-[#10231C]',
+    header: 'hidden',
+    socialButtons: 'hidden',
+    socialButtonsRoot: 'hidden',
+    socialButtonsIconButton: 'hidden',
+    socialButtonsBlockButton: 'hidden',
+    dividerRow: 'hidden',
+    formFieldLabel: 'text-sm font-medium text-[#1A1A1A]',
     formFieldInput:
-      'h-12 rounded-2xl border border-[#E6EBE8] px-4 text-base text-[#10231C] focus:border-[#0F6E56] focus:ring-0',
+      'h-12 rounded-none border-0 border-b border-[#1A1A1A] bg-transparent px-0 text-base text-[#1A1A1A] shadow-none focus:border-[#1B6B4A] focus:ring-0',
     formButtonPrimary:
-      'h-12 rounded-full bg-[#0F6E56] text-sm font-bold text-white normal-case shadow-none hover:bg-[#0C5B47]',
+      'h-12 rounded-xl bg-[#1B6B4A] text-sm font-semibold text-white normal-case shadow-none hover:bg-[#165A3E]',
     footer: 'hidden',
     footerAction: 'hidden',
+    logoBox: 'hidden',
     alertText: 'text-sm text-red-600',
   },
 }
 
+function isGmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
+
+function Splash() {
+  return (
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-[#1B6B4A] text-white">
+      <div className="flex items-center gap-3">
+        <img src="/brand-mark.png" alt="" className="h-12 w-12 brightness-0 invert" />
+        <p className="text-[28px] font-semibold tracking-tight">TheBeetamin</p>
+      </div>
+      <Hourglass className="mt-10 h-10 w-10 text-white" strokeWidth={1.6} />
+      <p className="mt-16 max-w-[240px] text-center text-[17px] font-medium leading-snug">
+        Your complete guide to fixing nutrient deficiencies
+      </p>
+    </div>
+  )
+}
+
 function AccountSheet() {
   const params = useSearchParams()
-  const mode = params.get('mode') === 'signup' ? 'signup' : 'signin'
+  const mode = params.get('mode') === 'signup' ? 'signup' : params.get('mode') === 'signin' ? 'signin' : 'signup'
   const { isLoaded, isSignedIn } = useUser()
+  const clerk = useClerk()
   const router = useRouter()
-  const [stage, setStage] = useState<'leaf' | 'word' | 'sheet'>('sheet')
+  const [splash, setSplash] = useState(true)
+  const [gmail, setGmail] = useState('')
+  const [gmailUpdates, setGmailUpdates] = useState(true)
+  const [emailOpen, setEmailOpen] = useState(false)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     if (isLoaded && isSignedIn) router.replace('/app/enter')
   }, [isLoaded, isSignedIn, router])
 
   useEffect(() => {
-    if (isSignedIn) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (sessionStorage.getItem('tb-intro') === '1') return
-    setStage('leaf')
-    const word = window.setTimeout(() => setStage('word'), 650)
-    const sheet = window.setTimeout(() => {
-      setStage('sheet')
-      sessionStorage.setItem('tb-intro', '1')
-    }, 1500)
-    return () => {
-      window.clearTimeout(word)
-      window.clearTimeout(sheet)
+    if (sessionStorage.getItem('tb-intro') === '1') {
+      setSplash(false)
+      return
     }
-  }, [isSignedIn])
+    const hide = window.setTimeout(() => {
+      setSplash(false)
+      sessionStorage.setItem('tb-intro', '1')
+    }, 1800)
+    return () => window.clearTimeout(hide)
+  }, [])
 
-  const open = stage !== 'sheet'
+  function persistGmail() {
+    const value = gmail.trim().toLowerCase()
+    if (isGmail(value)) {
+      sessionStorage.setItem('tb-gmail', value)
+      sessionStorage.setItem('tb-gmail-updates', gmailUpdates ? '1' : '0')
+    }
+  }
+
+  function sendCode() {
+    setError('')
+    if (!isGmail(gmail)) {
+      setError('Enter a valid Gmail address.')
+      return
+    }
+    persistGmail()
+    setEmailOpen(true)
+  }
+
+  async function connectGoogle() {
+    setError('')
+    persistGmail()
+    sessionStorage.setItem('tb-gmail-updates', gmailUpdates ? '1' : '0')
+    try {
+      const client = clerk.client
+      if (!client) {
+        setError('Google sign-in is still loading. Try again.')
+        return
+      }
+      await client.signIn.authenticateWithRedirect({
+        strategy: 'oauth_google',
+        redirectUrl: '/app/login',
+        redirectUrlComplete: '/app/enter',
+      })
+    } catch {
+      setError('Google sign-in could not start. Use Gmail instead.')
+    }
+  }
 
   if (!isLoaded || isSignedIn) {
-    return <div className="min-h-dvh bg-[#F4F7F5]" />
+    return <div className="min-h-dvh bg-[#1B6B4A]" />
   }
 
   return (
-    <div className="relative min-h-dvh bg-[#F7F8F7]">
-      <div
-        className={`fixed inset-0 z-30 flex items-center justify-center bg-[#0F6E56] text-white transition-transform duration-700 ease-out ${
-          open ? 'translate-y-0' : '-translate-y-full'
-        }`}
-      >
-        <div className="flex items-center gap-3">
-          <img
-            src="/brand-mark.png"
-            alt=""
-            className="h-16 w-16 brightness-0 invert animate-[app-pop_0.7s_ease-out]"
-          />
-          <p
-            className="text-3xl font-black tracking-tight transition-all duration-500 ease-out"
-            style={{
-              opacity: stage === 'leaf' ? 0 : 1,
-              transform: stage === 'leaf' ? 'translateX(28px)' : 'translateX(0)',
-            }}
-          >
-            TheBeetamin
-          </p>
+    <div className="relative min-h-dvh bg-[#1B6B4A]">
+      {splash ? <Splash /> : null}
+      <div className="flex min-h-dvh flex-col bg-[#1B6B4A]">
+        <div className="flex items-center justify-between px-5 pt-[max(1.1rem,env(safe-area-inset-top))] text-[15px] font-medium text-white">
+          <Link href="/sign-in">Nutritionist?</Link>
+          <Link href={mode === 'signup' ? '/app/login?mode=signin' : '/app/login?mode=signup'}>
+            {mode === 'signup' ? 'Already a user?' : 'Create account'}
+          </Link>
+        </div>
+
+        <div className="flex flex-1 flex-col items-center justify-end">
+          <div className="mb-10 flex items-center gap-2.5">
+            <img src="/brand-mark.png" alt="" className="h-11 w-11 brightness-0 invert" />
+            <p className="text-[28px] font-semibold text-white">TheBeetamin</p>
+          </div>
+
+          <section className="w-full max-w-md rounded-t-[28px] bg-white px-6 pb-[max(1.4rem,env(safe-area-inset-bottom))] pt-7 text-[#1A1A1A]">
+            <h1 className="text-center text-[22px] font-semibold">
+              {mode === 'signup' ? "Let's Create Your Account" : 'Welcome back'}
+            </h1>
+
+            {emailOpen ? (
+              <div className="app-gmail-auth mt-5">
+                {isGmail(gmail) ? (
+                  <p className="mb-3 text-center text-[13px] text-[#8A8A8A]">
+                    Continue with {gmail.trim().toLowerCase()}
+                  </p>
+                ) : null}
+                {mode === 'signup' ? (
+                  <SignUp
+                    routing="hash"
+                    signInUrl="/app/login?mode=signin"
+                    forceRedirectUrl="/app/enter"
+                    fallbackRedirectUrl="/app/enter"
+                    appearance={appearance}
+                    initialValues={{ emailAddress: gmail.trim().toLowerCase() }}
+                  />
+                ) : (
+                  <SignIn
+                    routing="hash"
+                    signUpUrl="/app/login?mode=signup"
+                    forceRedirectUrl="/app/enter"
+                    fallbackRedirectUrl="/app/enter"
+                    appearance={appearance}
+                    initialValues={{ emailAddress: gmail.trim().toLowerCase() }}
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => setEmailOpen(false)}
+                  className="mt-4 w-full text-center text-sm font-medium text-[#1B6B4A]"
+                >
+                  Back to Gmail
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="mt-7">
+                  <input
+                    value={gmail}
+                    onChange={(e) => setGmail(e.target.value)}
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="Enter your Gmail"
+                    className="h-10 w-full border-b border-[#1A1A1A] bg-transparent text-[16px] outline-none placeholder:text-[#B0B0B0]"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setGmailUpdates((v) => !v)}
+                  className="mt-5 flex items-center gap-2 text-left text-[13px] text-[#8A8A8A]"
+                >
+                  <span
+                    className={`grid h-[18px] w-[18px] place-items-center rounded-[4px] border ${
+                      gmailUpdates ? 'border-[#1B6B4A] bg-[#1B6B4A] text-white' : 'border-[#C8C8C8] bg-white'
+                    }`}
+                  >
+                    {gmailUpdates ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
+                  </span>
+                  Receive updates and reminders on Gmail
+                </button>
+
+                <button
+                  type="button"
+                  onClick={sendCode}
+                  disabled={!isGmail(gmail)}
+                  className={`mt-6 h-12 w-full rounded-xl text-[15px] font-medium ${
+                    isGmail(gmail) ? 'bg-[#1B6B4A] text-white' : 'bg-[#D9D9D9] text-[#8A8A8A]'
+                  }`}
+                >
+                  Send Verification Code
+                </button>
+                {error ? <p className="mt-2 text-center text-sm text-red-600">{error}</p> : null}
+
+                <p className="mt-5 text-center text-[13px] text-[#B0B0B0]">or connect with</p>
+
+                <div className="mt-4 flex items-start justify-center gap-10">
+                  <button
+                    type="button"
+                    onClick={() => void connectGoogle()}
+                    className="flex w-[72px] flex-col items-center gap-2"
+                  >
+                    <span className="grid h-14 w-14 place-items-center rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.08)]">
+                      <GoogleMark />
+                    </span>
+                    <span className="text-[13px] font-medium text-[#1A1A1A]">Google</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      persistGmail()
+                      setEmailOpen(true)
+                    }}
+                    className="flex w-[72px] flex-col items-center gap-2"
+                  >
+                    <span className="grid h-14 w-14 place-items-center rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.08)]">
+                      <EmailMark />
+                    </span>
+                    <span className="text-[13px] font-medium text-[#1A1A1A]">Gmail</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            <p className="mt-6 text-center text-[12px] leading-relaxed text-[#8A8A8A]">
+              By signing up, I agree to the{' '}
+              <Link href="/terms" className="text-[#E07A3D]">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link href="/privacy" className="text-[#E07A3D]">
+                Privacy Policy
+              </Link>
+              , including usage of Cookies
+            </p>
+            <p className="mt-6 text-center text-[13px] text-[#8A8A8A]">
+              Need help? Contact{' '}
+              <a href="mailto:hi@thebeetamin.com" className="text-[#1B6B4A]">
+                hi@thebeetamin.com
+              </a>
+            </p>
+          </section>
         </div>
       </div>
-    <div className="flex min-h-dvh flex-col bg-[#0F6E56]">
-      <div className="flex items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] text-sm font-semibold text-white">
-        <span />
-        <Link href={mode === 'signup' ? '/app/login' : '/app/login?mode=signup'}>
-          {mode === 'signup' ? 'Already a user?' : 'Create account'}
-        </Link>
-      </div>
-      <div className="flex flex-1 flex-col items-center justify-end">
-        <img src="/brand-mark.png" alt="" className="mb-2 h-12 w-12 brightness-0 invert" />
-        <p className="mb-6 text-2xl font-black text-white">TheBeetamin</p>
-        <section className="w-full max-w-md rounded-t-[28px] bg-[#F7F8F7] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-7 text-[#10231C]">
-          <h1 className="text-center text-xl font-bold">
-            {mode === 'signup' ? 'Create your account' : 'Welcome back'}
-          </h1>
-          <p className="mt-1 text-center text-sm text-[#5C6B66]">
-            Your plan, sessions, and reports stay on this account.
-          </p>
-          <div className="mt-5">
-            {mode === 'signup' ? (
-              <SignUp
-                routing="hash"
-                signInUrl="/app/login"
-                forceRedirectUrl="/app/enter"
-                fallbackRedirectUrl="/app/enter"
-                appearance={appearance}
-              />
-            ) : (
-              <SignIn
-                routing="hash"
-                signUpUrl="/app/login?mode=signup"
-                forceRedirectUrl="/app/enter"
-                fallbackRedirectUrl="/app/enter"
-                appearance={appearance}
-              />
-            )}
-          </div>
-          <p className="mt-4 text-center text-xs leading-relaxed text-[#5C6B66]">
-            By continuing you agree to the{' '}
-            <Link href="/terms" className="font-semibold text-[#0F6E56]">Terms</Link> and{' '}
-            <Link href="/privacy" className="font-semibold text-[#0F6E56]">Privacy Policy</Link>.
-          </p>
-          <Link href="/sign-in" className="mt-4 block text-center text-sm font-semibold text-[#0F6E56]">
-            Nutritionist sign-in
-          </Link>
-        </section>
-      </div>
-    </div>
     </div>
   )
 }
 
 export default function AppLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#0F6E56]" />}>
+    <Suspense fallback={<div className="min-h-dvh bg-[#1B6B4A]" />}>
       <AccountSheet />
     </Suspense>
   )

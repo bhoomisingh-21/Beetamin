@@ -199,3 +199,17 @@ html[data-native-app] body {
   0% { transform: translateX(-120%); }
   100% { transform: translateX(220%); }
 }
+
+@keyframes app-confetti {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(240deg); opacity: 0.9; }
+}
+
+.app-gmail-auth .cl-socialButtonsRoot,
+.app-gmail-auth .cl-socialButtons,
+.app-gmail-auth .cl-socialButtonsBlockButton,
+.app-gmail-auth .cl-dividerRow {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}

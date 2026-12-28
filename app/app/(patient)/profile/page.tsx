@@ -22,8 +22,8 @@ export default async function AppProfilePage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm text-[#6B7280]">Account</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight">
+        <p className="text-sm text-[#8A8A8A]">Account</p>
+        <h1 className="mt-1 text-[28px] font-bold tracking-tight">
           {user?.fullName || bundle?.client?.name || 'Profile'}
         </h1>
         <p className="mt-1 text-sm text-[#6B7280]">{email}</p>

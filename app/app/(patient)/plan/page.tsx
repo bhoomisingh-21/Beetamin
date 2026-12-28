@@ -11,8 +11,8 @@ export default async function AppPlanPage() {
   return (
     <div className="space-y-5">
       <header>
-        <p className="text-sm text-[#6B7280]">Nutrition</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight">My Plan</h1>
+        <p className="text-sm text-[#8A8A8A]">Nutrition</p>
+        <h1 className="mt-1 text-[28px] font-bold tracking-tight">My Plan</h1>
       </header>
 
       {!meal && !pdf ? (

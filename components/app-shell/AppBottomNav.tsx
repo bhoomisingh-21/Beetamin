@@ -6,7 +6,7 @@ import { CalendarDays, Home, UserRound, Utensils } from 'lucide-react'
 
 const TABS = [
   { href: '/app/home', label: 'Home', Icon: Home },
-  { href: '/app/plan', label: 'My Plan', Icon: Utensils },
+  { href: '/app/plan', label: 'Plan', Icon: Utensils },
   { href: '/app/sessions', label: 'Sessions', Icon: CalendarDays },
   { href: '/app/profile', label: 'Profile', Icon: UserRound },
 ] as const
@@ -17,7 +17,7 @@ export function AppBottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E8E4DC] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EFEFEF] bg-white pb-[env(safe-area-inset-bottom)]"
       aria-label="App"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
@@ -25,14 +25,17 @@ export function AppBottomNav() {
           const active = pathname === href || pathname.startsWith(`${href}/`)
           return (
             <li key={href}>
-              <Link
-                href={href}
-                className={`mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold ${
-                  active ? 'bg-[#E7F3EF] text-[#0F6E56]' : 'text-[#8A9692]'
-                }`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
-                {label}
+              <Link href={href} className="flex flex-col items-center gap-1 py-2">
+                <span
+                  className={`grid h-9 w-9 place-items-center rounded-full ${
+                    active ? 'bg-[#E7F3EF] text-[#1B6B4A]' : 'text-[#9A9A9A]'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.3 : 1.7} />
+                </span>
+                <span className={`text-[11px] font-medium ${active ? 'text-[#1B6B4A]' : 'text-[#9A9A9A]'}`}>
+                  {label}
+                </span>
               </Link>
             </li>
           )
